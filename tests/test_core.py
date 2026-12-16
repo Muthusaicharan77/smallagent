@@ -65,3 +65,46 @@ class CliTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class QwenOutputTest(unittest.TestCase):
+    def test_qwen_tool_roundtrip(self):
+        from smallagent.models import parse_qwen_output, to_template_messages
+        out = parse_qwen_output('<tool_call>\n{"name": "get_order", "arguments": {"n": 2}}\n</tool_call>')
+        self.assertIsNone(out["error"])
+        self.assertEqual(len(out["tool_calls"]), 1)
+        call = out["tool_calls"][0]
+        self.assertEqual(call["function"]["name"], "get_order")
+        self.assertTrue(call["id"])
+        history = [{"role": "assistant", "content": out["content"], "tool_calls": [call]},
+                   {"role": "tool", "tool_call_id": call["id"], "content": "{\"status\": \"ok\"}"}]
+        rendered = to_template_messages(history)
+        args = rendered[0]["tool_calls"][0]["function"]["arguments"]
+        self.assertEqual(args, {"n": 2})
+        self.assertIsInstance(args["n"], int)
+        self.assertEqual(rendered[0]["tool_calls"][0]["id"], call["id"])
+        self.assertEqual(rendered[1]["tool_call_id"], call["id"])
+
+    def test_malformed_batch(self):
+        from smallagent.models import parse_qwen_output
+        text = ('<tool_call>\n{"name": "a", "arguments": {"x": 1}}\n</tool_call>\n'
+                '<tool_call>\n{"name": "b", "arguments": {"x": }\n</tool_call>')
+        out = parse_qwen_output(text)
+        self.assertEqual(out["error"], "bad_arguments")
+        self.assertEqual(out["tool_calls"], [])
+
+    def test_text_plus_call_parsed(self):
+        from smallagent.models import parse_qwen_output
+        out = parse_qwen_output('Sure.\n<think></think><tool_call>\n{"name": "find", "arguments": {}}\n</tool_call>')
+        self.assertEqual(out["content"], "Sure.")
+        self.assertEqual(len(out["tool_calls"]), 1)
+        self.assertIsNone(out["error"])
+
+
+class QuotaTest(unittest.TestCase):
+    def test_quota_projection(self):
+        from smallagent.report import project_quota
+        q = project_quota(sim_calls=6, agent_calls=5, episodes=900, hosted_episodes=180, rpd=100)
+        self.assertEqual((q["sim_requests"], q["agent_requests"]), (5400, 900))
+        self.assertEqual(q["days_hosted_sim"], 76)
+        self.assertEqual(q["days_local_sim"], 11)

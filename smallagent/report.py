@@ -1,4 +1,5 @@
 """Metrics and reports computed from saved episode files (pure Python, runs on the Pi)."""
+import math
 from math import comb
 
 
@@ -31,3 +32,19 @@ def replay_results(results: dict, n: int) -> dict:
         "episodes": episodes,
         "pass": {str(k): task_pass_at_k(trials, k, n) for k in range(1, n + 1)},
     }
+
+
+def project_quota(sim_calls: float, agent_calls: float, episodes: int, hosted_episodes: int,
+                  rpd: int, reserve: float = 0.2) -> dict:
+    """Hosted-API requests and quota days for a panel.
+
+    days_hosted_sim: simulator for every episode plus the hosted agent arm all go to the API.
+    days_local_sim: only the hosted agent arm goes to the API (local simulator).
+    A reserve of 20% is added on top of the projected requests.
+    """
+    sim = round(sim_calls * episodes)
+    agent = round(agent_calls * hosted_episodes)
+    def days(requests: float) -> int:
+        return math.ceil(requests * (1 + reserve) / rpd - 1e-9)
+    return {"sim_requests": sim, "agent_requests": agent, "rpd": rpd, "reserve": reserve,
+            "days_hosted_sim": days(sim + agent), "days_local_sim": days(agent)}
