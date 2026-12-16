@@ -1,0 +1,81 @@
+"""Command line entry point: `python -m smallagent.cli <stage> [options]`.
+
+Stages that need the benchmark harness, torch or model weights import their modules lazily, so
+the Pi can run the pure stages (replay, report, demo) without those packages.
+"""
+import argparse
+import json
+import os
+import platform
+import sys
+from pathlib import Path
+
+from smallagent.paths import out_root, write_json
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+def load_study() -> dict:
+    """The frozen study configuration: revisions, caps, seeds, arms and budget."""
+    with open(REPO / "configs" / "study.json", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def cmd_replay(args) -> None:
+    from smallagent.report import replay_results
+
+    with open(args.input, encoding="utf-8") as f:
+        results = json.load(f)
+    summary = replay_results(results, n=args.trials)
+    write_json(out_root() / "replay.json", summary)
+    print(json.dumps(summary, indent=2))
+
+
+def _meminfo_gib() -> float | None:
+    try:
+        with open("/proc/meminfo") as f:
+            kb = int(next(l for l in f if l.startswith("MemTotal")).split()[1])
+        return round(kb / 2**20, 2)
+    except (OSError, StopIteration, ValueError):
+        return None
+
+
+def cmd_doctor(args) -> None:
+    info = {
+        "target": args.target,
+        "python": platform.python_version(),
+        "machine": platform.machine(),
+        "system": platform.platform(),
+        "ram_gib": _meminfo_gib(),
+        "cpus": os.cpu_count(),
+    }
+    if args.target != "pi":
+        from smallagent import remote
+
+        info.update(remote.doctor(args.target, compile_locks=args.compile_locks))
+    name = "platform.json" if args.target == "pi" else "doctor.json"
+    write_json(out_root() / name, info)
+    print(json.dumps(info, indent=2))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="smallagent")
+    sub = p.add_subparsers(dest="stage", required=True)
+    r = sub.add_parser("replay", help="recompute pass^k from a published tau2 results file")
+    r.add_argument("--input", required=True)
+    r.add_argument("--trials", type=int, default=4)
+    r.set_defaults(func=cmd_replay)
+    d = sub.add_parser("doctor", help="record platform, versions and devices")
+    d.add_argument("--target", choices=["pi", "kaggle", "colab"], required=True)
+    d.add_argument("--compile-locks", action="store_true")
+    d.set_defaults(func=cmd_doctor)
+    return p
+
+
+def main(argv: list[str] | None = None) -> None:
+    args = build_parser().parse_args(argv)
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

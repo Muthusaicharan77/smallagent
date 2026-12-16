@@ -1,0 +1,49 @@
+{
+  "arms": ["base", "teacher-only", "mixed", "teacher", "hosted"],
+  "simulators": ["gemini-3-flash-preview", "qwen3-14b-nf4", "qwen3-4b-trace-nf4"],
+  "revisions": {
+    "tau2": "f8de30c298689cbe0117d76a378e7315a17e5bd8",
+    "tau2_tag": "v0.2.0",
+    "student": {"repo": "Qwen/Qwen3-4B-Instruct-2507", "rev": "cdbee75f17c01a7cc42f958dc650907174af0554"},
+    "teacher": {"repo": "Qwen/Qwen3-14B", "rev": "40c069824f4251a91eefaf281ebe4c544efd3e18"},
+    "teacher_fallback": {"repo": "Qwen/Qwen3-8B", "rev": "b968826d9c46dd6066d109eabc6255188de91218"},
+    "toolace": {"repo": "Team-ACE/ToolACE", "rev": "6bda777c88d21e5a204703c1ee45597a8fa4f734"},
+    "llama_cpp": "b13382",
+    "hosted": "gemini-3-flash-preview"
+  },
+  "caps": {
+    "train_tokens": 4096,
+    "inference_tokens": 16384,
+    "gen_tokens": 384,
+    "harness_steps": 50,
+    "consecutive_tool_errors": 10,
+    "batch_wall_hours": 9
+  },
+  "sampling": {"user_temperature": 0.6, "user_top_p": 0.95},
+  "german_instruction": "Antworte in natürlichem Deutsch. Behalte IDs, Funktionsnamen, Parameterwerte und Steuerzeichen exakt bei.",
+  "data": {
+    "train_seed": 31,
+    "holdout_seed": 47,
+    "trace_seeds": [37, 41],
+    "target_train_per_domain": 90,
+    "min_train_per_domain": 70,
+    "holdout_per_domain": 8,
+    "yield_floor": 0.40,
+    "toolace_holdout": 24,
+    "toolace_train": 2000
+  },
+  "train": {
+    "lora_r": 16, "lora_alpha": 32, "lora_dropout": 0.05, "lr": 2e-4, "warmup_steps": 4,
+    "max_grad_norm": 1.0, "batch": 1, "grad_accum": 4, "seed": 101, "log_every": 4,
+    "checkpoint_every": 12
+  },
+  "eval": {
+    "seeds": [17, 29, 43],
+    "panel_per_domain": 6,
+    "languages": ["en", "de"],
+    "domains": ["airline", "retail", "telecom"],
+    "bootstrap": {"n": 2000, "seed": 314159},
+    "illustrative_usd_per_gpu_hour": 0.20
+  },
+  "budget_gpu_hours": {"setup_pilots": 5, "trace_generation": 20, "training": 12, "evaluation": 13, "total": 50}
+}

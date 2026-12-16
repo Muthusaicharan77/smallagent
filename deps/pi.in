@@ -1,0 +1,8 @@
+mcp==1.26.0
+fastapi==0.124.4
+uvicorn==0.34.0
+pydantic==2.12.5
+pydantic-core==2.41.5
+rpds-py==0.30.0
+cryptography==46.0.7
+cffi==2.0.0
