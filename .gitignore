@@ -1,0 +1,23 @@
+# generated data, weights and run outputs
+out/
+data/
+vendor/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.ckpt
+smallagent.zip
+# environments
+.venv/
+.bootstrap/
+.gpu/
+.export/
+__pycache__/
+*.pyc
+# credentials
+.env
+*.env
+kaggle.json
+*token*
+*.key

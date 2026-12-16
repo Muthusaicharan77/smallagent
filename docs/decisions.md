@@ -1,0 +1,50 @@
+# Decisions
+
+Agreed with the candidate on 2026-12-16, before any code. These are pre-approved; anything
+outside them is a new question. Where a decision differs from `docs/spec.md`, the decision wins.
+
+## Repo
+- Name `smallagent`, GitHub `Muthusaicharan77/smallagent`, **public from the start**, so Kaggle and
+  Colab notebooks clone it at a pinned commit (no code ZIP uploads; replaces the spec's
+  `smallagent.zip` handoff).
+- Licence MIT for the code. Keep the τ²-bench (MIT) and Qwen / ToolACE (Apache-2.0) notices with
+  anything reused.
+- Commit after each passing step, push to `main` after each finished task. Never force-push.
+
+## Compute and timeline
+- Target: about **one week** of calendar time. Budget **about 50 GPU-hours** in total (spec: 96).
+- Platforms: **Kaggle and Google Colab (free tier) in parallel.** Kaggle for dual-T4 jobs (local
+  14B simulator + agent, trace generation); Colab for single-T4 jobs (QLoRA training, pilots,
+  single-T4 evaluation where it fits). Colab limits are unpublished and may queue; it is extra
+  capacity, not a dependency.
+- Cap per saved run: 9 wall hours (spec). Check remaining quota before every run; stop and ask if
+  a run does not fit.
+- Claude drives Kaggle and Colab through the Pi's Chrome on his signed-in accounts: creates
+  private notebooks, sets GPU and Internet, runs and saves versions, attaches earlier outputs,
+  downloads result files (metrics, plots, small artifacts) into `results/`. He handles phone or
+  identity verification, terms, secrets and account settings.
+- Checkpoints and large artifacts stay in private Kaggle outputs / private Kaggle datasets (or the
+  Colab session's Drive only if he approves Drive use later), never in Git.
+
+## Scope trims (overrides of the spec, to fit the week)
+- Teacher traces: target **70–90 accepted training traces per domain** (spec 100–135), with the
+  holdout of 8 per domain unchanged. Yield floor and stop rules scale accordingly: stop if any
+  domain cannot reach 70 within the data budget.
+- Evaluation: the **6-task panel** per domain (spec's reduced panel), 3 seeds, 2 languages.
+- **Batched inference pilot:** T4 tries running several conversations concurrently on one model
+  server (a deviation from the spec's "one prompt at a time per model"). Adopt it only if the
+  pilot shows identical per-conversation outputs under greedy decoding on fixtures and a real
+  speed-up; otherwise keep the spec's single-stream setup.
+- If budget still runs short, cut in spec order: repeat export and extended Pi demo first, then
+  two teacher-only epochs instead of three. Both languages and three seeds are always kept.
+
+## Gemini
+- Allowed, decided at T7: he reads his AI Studio free-tier limits and adds `GEMINI_API_KEY` to
+  Kaggle Secrets himself (billing off). Gemini is the simulated customer only if the free quota
+  covers the panel within the spec's gate; otherwise Qwen3-14B simulates and Gemini is only the
+  hosted comparison arm. Only public benchmark and synthetic content is sent.
+
+## README claims and done
+- README wording: drafted at T8, **he approves it then**.
+- Definition of done: as in the spec. Below-reference or null results are published as measured.
+- Remote Control: not needed; he follows at the Pi.
