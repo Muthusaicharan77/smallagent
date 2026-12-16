@@ -5,7 +5,7 @@
 set -euo pipefail
 
 if [ -d /kaggle/working ]; then
-  export SMALLAGENT_PLATFORM=kaggle SMALLAGENT_OUT=/kaggle/working/out
+  export SMALLAGENT_PLATFORM=kaggle SMALLAGENT_OUT=${SMALLAGENT_OUT:-/kaggle/working/out}
 elif [ -d /content ]; then
   export SMALLAGENT_PLATFORM=colab SMALLAGENT_OUT=${SMALLAGENT_OUT:-/content/out}
 else

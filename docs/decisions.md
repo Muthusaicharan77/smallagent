@@ -48,3 +48,6 @@ outside them is a new question. Where a decision differs from `docs/spec.md`, th
 - README wording: drafted at T8, **he approves it then**.
 - Definition of done: as in the spec. Below-reference or null results are published as measured.
 - Remote Control: not needed; he follows at the Pi.
+
+## Added 2026-12-16 (Task 2)
+- Colab notebooks mount his Google Drive and keep outputs and checkpoints in `My Drive/smallagent/out`.
