@@ -1,0 +1,478 @@
+[{"stream_name":"stderr","time":7.407275486,"data":"/usr/local/lib/python3.13/dist-packages/nbformat/validator.py:434: MissingIDFieldWarning: Cell is missing an id field, this will become a hard error in future nbformat versions. You may want to use `normalize()` on your notebooks before validations (available since nbformat 5.1.4). Previous versions of nbformat are fixing this issue transparently, and will stop doing so in the future.\n"}
+,{"stream_name":"stderr","time":7.407329642,"data":"  _validate(nbdict, ref, version, version_minor, relax_add_props)\n"}
+,{"stream_name":"stderr","time":8.332293217,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.332331357,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.332358731,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.332363115,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stderr","time":8.965867958,"data":"0.00s - Debugger warning: It seems that frozen modules are being used, which may\n"}
+,{"stream_name":"stderr","time":8.965899035,"data":"0.00s - make the debugger miss breakpoints. Please pass -Xfrozen_modules=off\n"}
+,{"stream_name":"stderr","time":8.96590486,"data":"0.00s - to python to disable frozen modules.\n"}
+,{"stream_name":"stderr","time":8.965909299,"data":"0.00s - Note: Debugging will proceed. Set PYDEVD_DISABLE_FILE_VALIDATION=1 to disable this validation.\n"}
+,{"stream_name":"stdout","time":11.518605121,"data":"d91434e Kaggle runs from the Pi via the Kaggle CLI; repo in /tmp on Kaggle\n"}
+,{"stream_name":"stdout","time":11.518630955,"data":"\n"}
+,{"stream_name":"stderr","time":22.665205311,"data":"Note: switching to 'f8de30c298689cbe0117d76a378e7315a17e5bd8'.\n"}
+,{"stream_name":"stderr","time":22.665233502,"data":"\n"}
+,{"stream_name":"stderr","time":22.66523863,"data":"You are in 'detached HEAD' state. You can look around, make experimental\n"}
+,{"stream_name":"stderr","time":22.665243204,"data":"changes and commit them, and you can discard any commits you make in this\n"}
+,{"stream_name":"stderr","time":22.665247522,"data":"state without impacting any branches by switching back to a branch.\n"}
+,{"stream_name":"stderr","time":22.665251165,"data":"\n"}
+,{"stream_name":"stderr","time":22.665254558,"data":"If you want to create a new branch to retain commits you create, you may\n"}
+,{"stream_name":"stderr","time":22.665258301,"data":"do so (now or later) by using -c with the switch command. Example:\n"}
+,{"stream_name":"stderr","time":22.665261915,"data":"\n"}
+,{"stream_name":"stderr","time":22.66526523,"data":"  git switch -c \u003cnew-branch-name\u003e\n"}
+,{"stream_name":"stderr","time":22.665269227,"data":"\n"}
+,{"stream_name":"stderr","time":22.665272504,"data":"Or undo this operation with:\n"}
+,{"stream_name":"stderr","time":22.66527601,"data":"\n"}
+,{"stream_name":"stderr","time":22.665279293,"data":"  git switch -\n"}
+,{"stream_name":"stderr","time":22.665282715,"data":"\n"}
+,{"stream_name":"stderr","time":22.665286071,"data":"Turn off this advice by setting config variable advice.detachedHead to false\n"}
+,{"stream_name":"stderr","time":22.6652898,"data":"\n"}
+,{"stream_name":"stderr","time":22.867979107,"data":"Note: switching to 'f8de30c298689cbe0117d76a378e7315a17e5bd8'.\n"}
+,{"stream_name":"stderr","time":22.868033334,"data":"\n"}
+,{"stream_name":"stderr","time":22.868039635,"data":"You are in 'detached HEAD' state. You can look around, make experimental\n"}
+,{"stream_name":"stderr","time":22.868061255,"data":"changes and commit them, and you can discard any commits you make in this\n"}
+,{"stream_name":"stderr","time":22.868065723,"data":"state without impacting any branches by switching back to a branch.\n"}
+,{"stream_name":"stderr","time":22.868077259,"data":"\n"}
+,{"stream_name":"stderr","time":22.868080186,"data":"If you want to create a new branch to retain commits you create, you may\n"}
+,{"stream_name":"stderr","time":22.868083083,"data":"do so (now or later) by using -c with the switch command. Example:\n"}
+,{"stream_name":"stderr","time":22.868085798,"data":"\n"}
+,{"stream_name":"stderr","time":22.868088292,"data":"  git switch -c \u003cnew-branch-name\u003e\n"}
+,{"stream_name":"stderr","time":22.868091358,"data":"\n"}
+,{"stream_name":"stderr","time":22.868093959,"data":"Or undo this operation with:\n"}
+,{"stream_name":"stderr","time":22.868096606,"data":"\n"}
+,{"stream_name":"stderr","time":22.868099109,"data":"  git switch -\n"}
+,{"stream_name":"stderr","time":22.868101696,"data":"\n"}
+,{"stream_name":"stderr","time":22.868104468,"data":"Turn off this advice by setting config variable advice.detachedHead to false\n"}
+,{"stream_name":"stderr","time":22.86812209,"data":"\n"}
+,{"stream_name":"stderr","time":22.868126634,"data":"\n"}
+,{"stream_name":"stderr","time":22.868131121,"data":"Note: switching to 'f8de30c298689cbe0117d76a378e7315a17e5bd8'.\n"}
+,{"stream_name":"stderr","time":22.868135823,"data":"\n"}
+,{"stream_name":"stderr","time":22.868140188,"data":"You are in 'detached HEAD' state. You can look around, make experimental\n"}
+,{"stream_name":"stderr","time":22.868144995,"data":"changes and commit them, and you can discard any commits you make in this\n"}
+,{"stream_name":"stderr","time":22.868149057,"data":"state without impacting any branches by switching back to a branch.\n"}
+,{"stream_name":"stderr","time":22.868153111,"data":"\n"}
+,{"stream_name":"stderr","time":22.868156849000002,"data":"If you want to create a new branch to retain commits you create, you may\n"}
+,{"stream_name":"stderr","time":22.86816089,"data":"do so (now or later) by using -c with the switch command. Example:\n"}
+,{"stream_name":"stderr","time":22.868164824,"data":"\n"}
+,{"stream_name":"stderr","time":22.868168549,"data":"  git switch -c \u003cnew-branch-name\u003e\n"}
+,{"stream_name":"stderr","time":22.868172608,"data":"\n"}
+,{"stream_name":"stderr","time":22.868176289,"data":"Or undo this operation with:\n"}
+,{"stream_name":"stderr","time":22.868180122,"data":"\n"}
+,{"stream_name":"stderr","time":22.868183766,"data":"  git switch -\n"}
+,{"stream_name":"stderr","time":22.868187732,"data":"\n"}
+,{"stream_name":"stderr","time":22.868193517999998,"data":"Turn off this advice by setting config variable advice.detachedHead to false\n"}
+,{"stream_name":"stderr","time":22.868200958,"data":"\n"}
+,{"stream_name":"stderr","time":112.092145403,"data":"2026-12-16 21:17:08.134 +00:00 | WARNING  | tau2.utils.utils:\u003cmodule\u003e:14 - No .env file found\n"}
+,{"stream_name":"stderr","time":112.092470299,"data":"2026-12-16 21:17:08.134 +00:00 | INFO     | tau2.utils.utils:\u003cmodule\u003e:22 - Using data directory from environment: /tmp/smallagent/vendor/tau2/data\n"}
+,{"stream_name":"stderr","time":112.29691373,"data":"2026-12-16 21:17:08.134 +00:00 | WARNING  | tau2.utils.utils:\u003cmodule\u003e:14 - No .env file found\n"}
+,{"stream_name":"stderr","time":112.296942397,"data":"2026-12-16 21:17:08.134 +00:00 | INFO     | tau2.utils.utils:\u003cmodule\u003e:22 - Using data directory from environment: /tmp/smallagent/vendor/tau2/data\n"}
+,{"stream_name":"stderr","time":112.29696207,"data":"\n"}
+,{"stream_name":"stderr","time":112.296976931,"data":"2026-12-16 21:17:08.134 +00:00 | WARNING  | tau2.utils.utils:\u003cmodule\u003e:14 - No .env file found\n"}
+,{"stream_name":"stderr","time":112.296981785,"data":"2026-12-16 21:17:08.134 +00:00 | INFO     | tau2.utils.utils:\u003cmodule\u003e:22 - Using data directory from environment: /tmp/smallagent/vendor/tau2/data\n"}
+,{"stream_name":"stderr","time":117.977191486,"data":"2026-12-16 21:17:14.019 +00:00 | INFO     | tau2.utils.llm_utils:\u003cmodule\u003e:65 - LiteLLM: Cache is disabled\n"}
+,{"stream_name":"stderr","time":117.977538292,"data":"2026-12-16 21:17:14.019 +00:00 | WARNING  | tau2.utils.llm_utils:\u003cmodule\u003e:72 - Sonnet thinking is disabled\n"}
+,{"stream_name":"stderr","time":118.082942238,"data":"2026-12-16 21:17:14.125 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:174 - Registering default components...\n"}
+,{"stream_name":"stderr","time":118.083134508,"data":"2026-12-16 21:17:14.125 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:194 - Default components registered successfully. Registry info: {\n"}
+,{"stream_name":"stderr","time":118.083145671,"data":"  \"domains\": [\n"}
+,{"stream_name":"stderr","time":118.083149995,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":118.083153789,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":118.083157509,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":118.083161268,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":118.083164606,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":118.083168371,"data":"  ],\n"}
+,{"stream_name":"stderr","time":118.08317225,"data":"  \"agents\": [\n"}
+,{"stream_name":"stderr","time":118.083175946,"data":"    \"llm_agent\",\n"}
+,{"stream_name":"stderr","time":118.083179778,"data":"    \"llm_agent_gt\",\n"}
+,{"stream_name":"stderr","time":118.08318358,"data":"    \"llm_agent_solo\"\n"}
+,{"stream_name":"stderr","time":118.083187472,"data":"  ],\n"}
+,{"stream_name":"stderr","time":118.083190666,"data":"  \"users\": [\n"}
+,{"stream_name":"stderr","time":118.083193931,"data":"    \"user_simulator\",\n"}
+,{"stream_name":"stderr","time":118.083197189,"data":"    \"dummy_user\"\n"}
+,{"stream_name":"stderr","time":118.083200529,"data":"  ],\n"}
+,{"stream_name":"stderr","time":118.083203666,"data":"  \"task_sets\": [\n"}
+,{"stream_name":"stderr","time":118.083206947,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":118.083210148,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":118.083213379,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":118.08321661,"data":"    \"telecom_full\",\n"}
+,{"stream_name":"stderr","time":118.083219927,"data":"    \"telecom_small\",\n"}
+,{"stream_name":"stderr","time":118.083223161,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":118.083226502,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":118.08322975,"data":"  ]\n"}
+,{"stream_name":"stderr","time":118.083234675,"data":"}\n"}
+,{"stream_name":"stderr","time":118.180158733,"data":"2026-12-16 21:17:14.019 +00:00 | INFO     | tau2.utils.llm_utils:\u003cmodule\u003e:65 - LiteLLM: Cache is disabled\n"}
+,{"stream_name":"stderr","time":118.18019973,"data":"2026-12-16 21:17:14.019 +00:00 | WARNING  | tau2.utils.llm_utils:\u003cmodule\u003e:72 - Sonnet thinking is disabled\n"}
+,{"stream_name":"stderr","time":118.180203621,"data":"2026-12-16 21:17:14.125 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:174 - Registering default components...\n"}
+,{"stream_name":"stderr","time":118.180206353,"data":"2026-12-16 21:17:14.125 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:194 - Default components registered successfully. Registry info: {\n"}
+,{"stream_name":"stderr","time":118.180238006,"data":"  \"domains\": [\n"}
+,{"stream_name":"stderr","time":118.180242872,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":118.180246656,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":118.180249997,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":118.180253263,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":118.18025651,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":118.18026011,"data":"  ],\n"}
+,{"stream_name":"stderr","time":118.180263379,"data":"  \"agents\": [\n"}
+,{"stream_name":"stderr","time":118.180266618,"data":"    \"llm_agent\",\n"}
+,{"stream_name":"stderr","time":118.1802718,"data":"    \"llm_agent_gt\",\n"}
+,{"stream_name":"stderr","time":118.180278702,"data":"    \"llm_agent_solo\"\n"}
+,{"stream_name":"stderr","time":118.180281065,"data":"  ],\n"}
+,{"stream_name":"stderr","time":118.180283231,"data":"  \"users\": [\n"}
+,{"stream_name":"stderr","time":118.180285463,"data":"    \"user_simulator\",\n"}
+,{"stream_name":"stderr","time":118.18028768,"data":"    \"dummy_user\"\n"}
+,{"stream_name":"stderr","time":118.180289952,"data":"  ],\n"}
+,{"stream_name":"stderr","time":118.180292095,"data":"  \"task_sets\": [\n"}
+,{"stream_name":"stderr","time":118.180294324,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":118.180296525,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":118.180298803,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":118.180301003,"data":"    \"telecom_full\",\n"}
+,{"stream_name":"stderr","time":118.180303207,"data":"    \"telecom_small\",\n"}
+,{"stream_name":"stderr","time":118.180305411,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":118.18030761,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":118.180310286,"data":"  ]\n"}
+,{"stream_name":"stderr","time":118.180324901,"data":"}\n"}
+,{"stream_name":"stderr","time":118.180328771,"data":"\n"}
+,{"stream_name":"stderr","time":118.180332663,"data":"2026-12-16 21:17:14.019 +00:00 | INFO     | tau2.utils.llm_utils:\u003cmodule\u003e:65 - LiteLLM: Cache is disabled\n"}
+,{"stream_name":"stderr","time":118.180336716,"data":"2026-12-16 21:17:14.019 +00:00 | WARNING  | tau2.utils.llm_utils:\u003cmodule\u003e:72 - Sonnet thinking is disabled\n"}
+,{"stream_name":"stderr","time":118.180340631,"data":"2026-12-16 21:17:14.125 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:174 - Registering default components...\n"}
+,{"stream_name":"stderr","time":118.180344266,"data":"2026-12-16 21:17:14.125 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:194 - Default components registered successfully. Registry info: {\n"}
+,{"stream_name":"stderr","time":118.180347951,"data":"  \"domains\": [\n"}
+,{"stream_name":"stderr","time":118.180351169,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":118.180354351,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":118.180357528,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":118.180360798,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":118.180364043,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":118.180367278,"data":"  ],\n"}
+,{"stream_name":"stderr","time":118.180370401,"data":"  \"agents\": [\n"}
+,{"stream_name":"stderr","time":118.180373619,"data":"    \"llm_agent\",\n"}
+,{"stream_name":"stderr","time":118.18037684,"data":"    \"llm_agent_gt\",\n"}
+,{"stream_name":"stderr","time":118.180385564,"data":"    \"llm_agent_solo\"\n"}
+,{"stream_name":"stderr","time":118.180417515,"data":"  ],\n"}
+,{"stream_name":"stderr","time":118.180424663,"data":"  \"users\": [\n"}
+,{"stream_name":"stderr","time":118.180428303,"data":"    \"user_simulator\",\n"}
+,{"stream_name":"stderr","time":118.180431556,"data":"    \"dummy_user\"\n"}
+,{"stream_name":"stderr","time":118.180434688,"data":"  ],\n"}
+,{"stream_name":"stderr","time":118.180437804,"data":"  \"task_sets\": [\n"}
+,{"stream_name":"stderr","time":118.180441048,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":118.1804443,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":118.180447498,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":118.180450698,"data":"    \"telecom_full\",\n"}
+,{"stream_name":"stderr","time":118.180453933,"data":"    \"telecom_small\",\n"}
+,{"stream_name":"stderr","time":118.180457229,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":118.180460458,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":118.180463782,"data":"  ]\n"}
+,{"stream_name":"stderr","time":118.180466888,"data":"}\n"}
+,{"stream_name":"stdout","time":118.63254478100001,"data":"setup ok\n"}
+,{"stream_name":"stdout","time":118.634636394,"data":"setup ok\n"}
+,{"stream_name":"stderr","time":119.708893817,"data":"2026-12-16 21:17:15.751 +00:00 | WARNING  | tau2.utils.utils:\u003cmodule\u003e:14 - No .env file found\n"}
+,{"stream_name":"stderr","time":119.708926954,"data":"2026-12-16 21:17:15.751 +00:00 | INFO     | tau2.utils.utils:\u003cmodule\u003e:22 - Using data directory from environment: /tmp/smallagent/vendor/tau2/data\n"}
+,{"stream_name":"stderr","time":119.911364756,"data":"2026-12-16 21:17:15.751 +00:00 | WARNING  | tau2.utils.utils:\u003cmodule\u003e:14 - No .env file found\n"}
+,{"stream_name":"stderr","time":119.911411756,"data":"2026-12-16 21:17:15.751 +00:00 | INFO     | tau2.utils.utils:\u003cmodule\u003e:22 - Using data directory from environment: /tmp/smallagent/vendor/tau2/data\n"}
+,{"stream_name":"stderr","time":119.911419215,"data":"\n"}
+,{"stream_name":"stderr","time":119.911423054,"data":"2026-12-16 21:17:15.751 +00:00 | WARNING  | tau2.utils.utils:\u003cmodule\u003e:14 - No .env file found\n"}
+,{"stream_name":"stderr","time":119.911427846,"data":"2026-12-16 21:17:15.751 +00:00 | INFO     | tau2.utils.utils:\u003cmodule\u003e:22 - Using data directory from environment: /tmp/smallagent/vendor/tau2/data\n"}
+,{"stream_name":"stderr","time":122.535983032,"data":"2026-12-16 21:17:18.578 +00:00 | INFO     | tau2.utils.llm_utils:\u003cmodule\u003e:65 - LiteLLM: Cache is disabled\n"}
+,{"stream_name":"stderr","time":122.53600989,"data":"2026-12-16 21:17:18.578 +00:00 | WARNING  | tau2.utils.llm_utils:\u003cmodule\u003e:72 - Sonnet thinking is disabled\n"}
+,{"stream_name":"stderr","time":122.640149737,"data":"2026-12-16 21:17:18.682 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:174 - Registering default components...\n"}
+,{"stream_name":"stderr","time":122.640291294,"data":"2026-12-16 21:17:18.682 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:194 - Default components registered successfully. Registry info: {\n"}
+,{"stream_name":"stderr","time":122.640300092,"data":"  \"domains\": [\n"}
+,{"stream_name":"stderr","time":122.640308996,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":122.640312156,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":122.640314524,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":122.640316778,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":122.64031931,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":122.640350054,"data":"  ],\n"}
+,{"stream_name":"stderr","time":122.640353406,"data":"  \"agents\": [\n"}
+,{"stream_name":"stderr","time":122.64038844,"data":"    \"llm_agent\",\n"}
+,{"stream_name":"stderr","time":122.640392643,"data":"    \"llm_agent_gt\",\n"}
+,{"stream_name":"stderr","time":122.64039652700001,"data":"    \"llm_agent_solo\"\n"}
+,{"stream_name":"stderr","time":122.640400714,"data":"  ],\n"}
+,{"stream_name":"stderr","time":122.640404701,"data":"  \"users\": [\n"}
+,{"stream_name":"stderr","time":122.640408944,"data":"    \"user_simulator\",\n"}
+,{"stream_name":"stderr","time":122.640413361,"data":"    \"dummy_user\"\n"}
+,{"stream_name":"stderr","time":122.640417501,"data":"  ],\n"}
+,{"stream_name":"stderr","time":122.640453755,"data":"  \"task_sets\": [\n"}
+,{"stream_name":"stderr","time":122.640456504,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":122.640458939,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":122.64046125,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":122.640463615,"data":"    \"telecom_full\",\n"}
+,{"stream_name":"stderr","time":122.640465952,"data":"    \"telecom_small\",\n"}
+,{"stream_name":"stderr","time":122.640468361,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":122.640470739,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":122.640473215,"data":"  ]\n"}
+,{"stream_name":"stderr","time":122.640475502,"data":"}\n"}
+,{"stream_name":"stderr","time":122.738721068,"data":"2026-12-16 21:17:18.578 +00:00 | INFO     | tau2.utils.llm_utils:\u003cmodule\u003e:65 - LiteLLM: Cache is disabled\n"}
+,{"stream_name":"stderr","time":122.73875589,"data":"2026-12-16 21:17:18.578 +00:00 | WARNING  | tau2.utils.llm_utils:\u003cmodule\u003e:72 - Sonnet thinking is disabled\n"}
+,{"stream_name":"stderr","time":122.738765698,"data":"2026-12-16 21:17:18.682 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:174 - Registering default components...\n"}
+,{"stream_name":"stderr","time":122.738768658,"data":"2026-12-16 21:17:18.682 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:194 - Default components registered successfully. Registry info: {\n"}
+,{"stream_name":"stderr","time":122.738771479,"data":"  \"domains\": [\n"}
+,{"stream_name":"stderr","time":122.738773982,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":122.738776511,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":122.738778902,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":122.738781245,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":122.738783576,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":122.738786088,"data":"  ],\n"}
+,{"stream_name":"stderr","time":122.738788395,"data":"  \"agents\": [\n"}
+,{"stream_name":"stderr","time":122.738790859,"data":"    \"llm_agent\",\n"}
+,{"stream_name":"stderr","time":122.738793283,"data":"    \"llm_agent_gt\",\n"}
+,{"stream_name":"stderr","time":122.738795758,"data":"    \"llm_agent_solo\"\n"}
+,{"stream_name":"stderr","time":122.738798127,"data":"  ],\n"}
+,{"stream_name":"stderr","time":122.738800407,"data":"  \"users\": [\n"}
+,{"stream_name":"stderr","time":122.738803112,"data":"    \"user_simulator\",\n"}
+,{"stream_name":"stderr","time":122.738805613,"data":"    \"dummy_user\"\n"}
+,{"stream_name":"stderr","time":122.738819778,"data":"  ],\n"}
+,{"stream_name":"stderr","time":122.738822008,"data":"  \"task_sets\": [\n"}
+,{"stream_name":"stderr","time":122.738824248,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":122.738826426,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":122.738841008,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":122.738843403,"data":"    \"telecom_full\",\n"}
+,{"stream_name":"stderr","time":122.738845661,"data":"    \"telecom_small\",\n"}
+,{"stream_name":"stderr","time":122.738847865,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":122.738850058,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":122.738852291,"data":"  ]\n"}
+,{"stream_name":"stderr","time":122.738854427,"data":"}\n"}
+,{"stream_name":"stderr","time":122.738856651,"data":"\n"}
+,{"stream_name":"stderr","time":122.738858851,"data":"2026-12-16 21:17:18.578 +00:00 | INFO     | tau2.utils.llm_utils:\u003cmodule\u003e:65 - LiteLLM: Cache is disabled\n"}
+,{"stream_name":"stderr","time":122.738861334,"data":"2026-12-16 21:17:18.578 +00:00 | WARNING  | tau2.utils.llm_utils:\u003cmodule\u003e:72 - Sonnet thinking is disabled\n"}
+,{"stream_name":"stderr","time":122.738863811,"data":"2026-12-16 21:17:18.682 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:174 - Registering default components...\n"}
+,{"stream_name":"stderr","time":122.738866378,"data":"2026-12-16 21:17:18.682 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:194 - Default components registered successfully. Registry info: {\n"}
+,{"stream_name":"stderr","time":122.738868886,"data":"  \"domains\": [\n"}
+,{"stream_name":"stderr","time":122.738871156,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":122.73887336,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":122.73887561,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":122.738877776,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":122.738879969,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":122.738882156,"data":"  ],\n"}
+,{"stream_name":"stderr","time":122.738884385,"data":"  \"agents\": [\n"}
+,{"stream_name":"stderr","time":122.738886576,"data":"    \"llm_agent\",\n"}
+,{"stream_name":"stderr","time":122.738888793,"data":"    \"llm_agent_gt\",\n"}
+,{"stream_name":"stderr","time":122.738891145,"data":"    \"llm_agent_solo\"\n"}
+,{"stream_name":"stderr","time":122.738893471,"data":"  ],\n"}
+,{"stream_name":"stderr","time":122.738895605,"data":"  \"users\": [\n"}
+,{"stream_name":"stderr","time":122.738897798,"data":"    \"user_simulator\",\n"}
+,{"stream_name":"stderr","time":122.738900015,"data":"    \"dummy_user\"\n"}
+,{"stream_name":"stderr","time":122.738902239,"data":"  ],\n"}
+,{"stream_name":"stderr","time":122.738904381,"data":"  \"task_sets\": [\n"}
+,{"stream_name":"stderr","time":122.738906611,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":122.738908773,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":122.738910951,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":122.738913138,"data":"    \"telecom_full\",\n"}
+,{"stream_name":"stderr","time":122.738915359,"data":"    \"telecom_small\",\n"}
+,{"stream_name":"stderr","time":122.738917553,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":122.738919788,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":122.738922022,"data":"  ]\n"}
+,{"stream_name":"stderr","time":122.738924182,"data":"}\n"}
+,{"stream_name":"stdout","time":126.757242857,"data":"{\n"}
+,{"stream_name":"stdout","time":126.75727058,"data":"  \"target\": \"kaggle\",\n"}
+,{"stream_name":"stdout","time":126.757275155,"data":"  \"python\": \"3.11.13\",\n"}
+,{"stream_name":"stdout","time":126.757278635,"data":"  \"machine\": \"x86_64\",\n"}
+,{"stream_name":"stdout","time":126.757282232,"data":"  \"system\": \"Linux-6.18.55+-x86_64-with-glibc2.39\",\n"}
+,{"stream_name":"stdout","time":126.757316034,"data":"  \"ram_gib\": 31.35,\n"}
+,{"stream_name":"stdout","time":126.757320793,"data":"  \"cpus\": 4,\n"}
+,{"stream_name":"stdout","time":126.757324766,"data":"  \"packages\": {\n"}
+,{"stream_name":"stdout","time":126.757328531,"data":"    \"torch\": \"2.8.0+cu126\",\n"}
+,{"stream_name":"stdout","time":126.757332504,"data":"    \"transformers\": \"4.57.6\",\n"}
+,{"stream_name":"stdout","time":126.75733585,"data":"    \"peft\": \"0.18.1\",\n"}
+,{"stream_name":"stdout","time":126.757339267,"data":"    \"accelerate\": \"1.12.0\",\n"}
+,{"stream_name":"stdout","time":126.757342613,"data":"    \"bitsandbytes\": \"0.48.2\",\n"}
+,{"stream_name":"stdout","time":126.757346024,"data":"    \"litellm\": \"1.83.11\",\n"}
+,{"stream_name":"stdout","time":126.757349484,"data":"    \"tau2\": \"0.2.1.dev0\"\n"}
+,{"stream_name":"stdout","time":126.757352925,"data":"  },\n"}
+,{"stream_name":"stdout","time":126.757356071,"data":"  \"compile_locks\": true,\n"}
+,{"stream_name":"stdout","time":126.757362906,"data":"  \"disk_free_gib\": 2504.7,\n"}
+,{"stream_name":"stdout","time":126.757366302,"data":"  \"gpus\": [\n"}
+,{"stream_name":"stdout","time":126.75736958,"data":"    \"Tesla T4, 580.178.04, 15360 MiB\",\n"}
+,{"stream_name":"stdout","time":126.757373054,"data":"    \"Tesla T4, 580.178.04, 15360 MiB\"\n"}
+,{"stream_name":"stdout","time":126.757378076,"data":"  ],\n"}
+,{"stream_name":"stdout","time":126.757385158,"data":"  \"torch_cuda\": \"12.6\",\n"}
+,{"stream_name":"stdout","time":126.757387624,"data":"  \"cuda_op\": 2048.0,\n"}
+,{"stream_name":"stdout","time":126.757389884,"data":"  \"devices\": [\n"}
+,{"stream_name":"stdout","time":126.75743237,"data":"    \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":126.757436786,"data":"    \"Tesla T4\"\n"}
+,{"stream_name":"stdout","time":126.757440134,"data":"  ],\n"}
+,{"stream_name":"stdout","time":126.757443392,"data":"  \"locks_copied\": [\n"}
+,{"stream_name":"stdout","time":126.757446864,"data":"    \"export.lock\",\n"}
+,{"stream_name":"stdout","time":126.757450319,"data":"    \"gpu.lock\",\n"}
+,{"stream_name":"stdout","time":126.757453566,"data":"    \"pi-arm64.lock\",\n"}
+,{"stream_name":"stdout","time":126.757456929,"data":"    \"tools-arm64.lock\"\n"}
+,{"stream_name":"stdout","time":126.757460319,"data":"  ]\n"}
+,{"stream_name":"stdout","time":126.757463611,"data":"}\n"}
+,{"stream_name":"stdout","time":126.959857566,"data":"{\n"}
+,{"stream_name":"stdout","time":126.959890521,"data":"  \"target\": \"kaggle\",\n"}
+,{"stream_name":"stdout","time":126.959899401,"data":"  \"python\": \"3.11.13\",\n"}
+,{"stream_name":"stdout","time":126.959903299,"data":"  \"machine\": \"x86_64\",\n"}
+,{"stream_name":"stdout","time":126.959906885,"data":"  \"system\": \"Linux-6.18.55+-x86_64-with-glibc2.39\",\n"}
+,{"stream_name":"stdout","time":126.959910653,"data":"  \"ram_gib\": 31.35,\n"}
+,{"stream_name":"stdout","time":126.959914317,"data":"  \"cpus\": 4,\n"}
+,{"stream_name":"stdout","time":126.959917983,"data":"  \"packages\": {\n"}
+,{"stream_name":"stdout","time":126.959921469,"data":"    \"torch\": \"2.8.0+cu126\",\n"}
+,{"stream_name":"stdout","time":126.95992534,"data":"    \"transformers\": \"4.57.6\",\n"}
+,{"stream_name":"stdout","time":126.959929001,"data":"    \"peft\": \"0.18.1\",\n"}
+,{"stream_name":"stdout","time":126.959932636,"data":"    \"accelerate\": \"1.12.0\",\n"}
+,{"stream_name":"stdout","time":126.959936149,"data":"    \"bitsandbytes\": \"0.48.2\",\n"}
+,{"stream_name":"stdout","time":126.959954758,"data":"    \"litellm\": \"1.83.11\",\n"}
+,{"stream_name":"stdout","time":126.959959455,"data":"    \"tau2\": \"0.2.1.dev0\"\n"}
+,{"stream_name":"stdout","time":126.959963141,"data":"  },\n"}
+,{"stream_name":"stdout","time":126.959966351,"data":"  \"compile_locks\": true,\n"}
+,{"stream_name":"stdout","time":126.959970158,"data":"  \"disk_free_gib\": 2504.7,\n"}
+,{"stream_name":"stdout","time":126.95997379,"data":"  \"gpus\": [\n"}
+,{"stream_name":"stdout","time":126.959977601,"data":"    \"Tesla T4, 580.178.04, 15360 MiB\",\n"}
+,{"stream_name":"stdout","time":126.959981139,"data":"    \"Tesla T4, 580.178.04, 15360 MiB\"\n"}
+,{"stream_name":"stdout","time":126.959984612,"data":"  ],\n"}
+,{"stream_name":"stdout","time":126.959988199,"data":"  \"torch_cuda\": \"12.6\",\n"}
+,{"stream_name":"stdout","time":126.959991836,"data":"  \"cuda_op\": 2048.0,\n"}
+,{"stream_name":"stdout","time":126.959995559,"data":"  \"devices\": [\n"}
+,{"stream_name":"stdout","time":126.959998925,"data":"    \"Tesla T4\",\n"}
+,{"stream_name":"stdout","time":126.960002374,"data":"    \"Tesla T4\"\n"}
+,{"stream_name":"stdout","time":126.96000581,"data":"  ],\n"}
+,{"stream_name":"stdout","time":126.960009139,"data":"  \"locks_copied\": [\n"}
+,{"stream_name":"stdout","time":126.960012805,"data":"    \"export.lock\",\n"}
+,{"stream_name":"stdout","time":126.960016317,"data":"    \"gpu.lock\",\n"}
+,{"stream_name":"stdout","time":126.96001972,"data":"    \"pi-arm64.lock\",\n"}
+,{"stream_name":"stdout","time":126.960023233,"data":"    \"tools-arm64.lock\"\n"}
+,{"stream_name":"stdout","time":126.960027014,"data":"  ]\n"}
+,{"stream_name":"stdout","time":126.960030598,"data":"}\n"}
+,{"stream_name":"stderr","time":127.818454296,"data":"2026-12-16 21:17:23.860 +00:00 | WARNING  | tau2.utils.utils:\u003cmodule\u003e:14 - No .env file found\n"}
+,{"stream_name":"stderr","time":127.818486246,"data":"2026-12-16 21:17:23.860 +00:00 | INFO     | tau2.utils.utils:\u003cmodule\u003e:22 - Using data directory from environment: /tmp/smallagent/vendor/tau2/data\n"}
+,{"stream_name":"stderr","time":128.020918759,"data":"2026-12-16 21:17:23.860 +00:00 | WARNING  | tau2.utils.utils:\u003cmodule\u003e:14 - No .env file found\n"}
+,{"stream_name":"stderr","time":128.020956679,"data":"2026-12-16 21:17:23.860 +00:00 | INFO     | tau2.utils.utils:\u003cmodule\u003e:22 - Using data directory from environment: /tmp/smallagent/vendor/tau2/data\n"}
+,{"stream_name":"stderr","time":128.020962352,"data":"\n"}
+,{"stream_name":"stderr","time":128.020965975,"data":"2026-12-16 21:17:23.860 +00:00 | WARNING  | tau2.utils.utils:\u003cmodule\u003e:14 - No .env file found\n"}
+,{"stream_name":"stderr","time":128.020969912,"data":"2026-12-16 21:17:23.860 +00:00 | INFO     | tau2.utils.utils:\u003cmodule\u003e:22 - Using data directory from environment: /tmp/smallagent/vendor/tau2/data\n"}
+,{"stream_name":"stderr","time":130.651488849,"data":"2026-12-16 21:17:26.693 +00:00 | INFO     | tau2.utils.llm_utils:\u003cmodule\u003e:65 - LiteLLM: Cache is disabled\n"}
+,{"stream_name":"stderr","time":130.651519903,"data":"2026-12-16 21:17:26.693 +00:00 | WARNING  | tau2.utils.llm_utils:\u003cmodule\u003e:72 - Sonnet thinking is disabled\n"}
+,{"stream_name":"stderr","time":130.721651674,"data":"2026-12-16 21:17:26.763 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:174 - Registering default components...\n"}
+,{"stream_name":"stderr","time":130.721784575,"data":"2026-12-16 21:17:26.764 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:194 - Default components registered successfully. Registry info: {\n"}
+,{"stream_name":"stderr","time":130.721795044,"data":"  \"domains\": [\n"}
+,{"stream_name":"stderr","time":130.721813257,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":130.721817128,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":130.721820756,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":130.72182599,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":130.721831333,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":130.721834973,"data":"  ],\n"}
+,{"stream_name":"stderr","time":130.721839065,"data":"  \"agents\": [\n"}
+,{"stream_name":"stderr","time":130.721843462,"data":"    \"llm_agent\",\n"}
+,{"stream_name":"stderr","time":130.721847246,"data":"    \"llm_agent_gt\",\n"}
+,{"stream_name":"stderr","time":130.721851206,"data":"    \"llm_agent_solo\"\n"}
+,{"stream_name":"stderr","time":130.721855276,"data":"  ],\n"}
+,{"stream_name":"stderr","time":130.721858594,"data":"  \"users\": [\n"}
+,{"stream_name":"stderr","time":130.721862172,"data":"    \"user_simulator\",\n"}
+,{"stream_name":"stderr","time":130.721865718,"data":"    \"dummy_user\"\n"}
+,{"stream_name":"stderr","time":130.72186919,"data":"  ],\n"}
+,{"stream_name":"stderr","time":130.721872585,"data":"  \"task_sets\": [\n"}
+,{"stream_name":"stderr","time":130.721876102,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":130.721879566,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":130.721883029,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":130.721886494,"data":"    \"telecom_full\",\n"}
+,{"stream_name":"stderr","time":130.721890002,"data":"    \"telecom_small\",\n"}
+,{"stream_name":"stderr","time":130.721893241,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":130.721896774,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":130.721906127,"data":"  ]\n"}
+,{"stream_name":"stderr","time":130.721909199,"data":"}\n"}
+,{"stream_name":"stdout","time":130.741543106,"data":"test_doctor_copies_locks (test_core.CliTest.test_doctor_copies_locks) ... ok\n"}
+,{"stream_name":"stdout","time":130.741562464,"data":"test_selftest_stage_parses (test_core.CliTest.test_selftest_stage_parses) ... ok\n"}
+,{"stream_name":"stdout","time":130.741567791,"data":"test_missing_trial (test_core.PassAtKTest.test_missing_trial) ... ok\n"}
+,{"stream_name":"stdout","time":130.741572169,"data":"test_pass_k (test_core.PassAtKTest.test_pass_k) ... ok\n"}
+,{"stream_name":"stdout","time":130.741576824,"data":"test_replay_counts (test_core.ReplayTest.test_replay_counts) ... ok\n"}
+,{"stream_name":"stdout","time":130.741581158,"data":"test_replay_missing_reward_counts_as_failure (test_core.ReplayTest.test_replay_missing_reward_counts_as_failure) ... ok\n"}
+,{"stream_name":"stdout","time":130.741586072,"data":"test_study_config_pins (test_core.StudyConfigTest.test_study_config_pins) ... ok\n"}
+,{"stream_name":"stdout","time":130.741590586,"data":"test_default_reward_basis (test_integrations.TaskLoadingTest.test_default_reward_basis) ... ok\n"}
+,{"stream_name":"stdout","time":130.741594995,"data":"test_task_counts (test_integrations.TaskLoadingTest.test_task_counts) ... ok\n"}
+,{"stream_name":"stdout","time":130.741599093,"data":"test_kernel_metadata_cpu (test_kaggle_push.RenderTest.test_kernel_metadata_cpu) ... ok\n"}
+,{"stream_name":"stdout","time":130.74160341,"data":"test_kernel_metadata_private_gpu_internet (test_kaggle_push.RenderTest.test_kernel_metadata_private_gpu_internet) ... ok\n"}
+,{"stream_name":"stdout","time":130.741826994,"data":"test_render_rejects_unknown_parameter (test_kaggle_push.RenderTest.test_render_rejects_unknown_parameter) ... ok\n"}
+,{"stream_name":"stdout","time":130.741841544,"data":"test_render_sets_parameters_cell (test_kaggle_push.RenderTest.test_render_sets_parameters_cell) ... ok\n"}
+,{"stream_name":"stdout","time":130.741857452,"data":"\n"}
+,{"stream_name":"stdout","time":130.741861184,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":130.741865166,"data":"Ran 13 tests in 3.414s\n"}
+,{"stream_name":"stdout","time":130.741868724,"data":"\n"}
+,{"stream_name":"stdout","time":130.741872252,"data":"OK\n"}
+,{"stream_name":"stdout","time":130.741875476,"data":"\n"}
+,{"stream_name":"stderr","time":130.854482709,"data":"2026-12-16 21:17:26.693 +00:00 | INFO     | tau2.utils.llm_utils:\u003cmodule\u003e:65 - LiteLLM: Cache is disabled\n"}
+,{"stream_name":"stderr","time":130.854521679,"data":"2026-12-16 21:17:26.693 +00:00 | WARNING  | tau2.utils.llm_utils:\u003cmodule\u003e:72 - Sonnet thinking is disabled\n"}
+,{"stream_name":"stderr","time":130.854526069,"data":"2026-12-16 21:17:26.763 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:174 - Registering default components...\n"}
+,{"stream_name":"stderr","time":130.854542927,"data":"2026-12-16 21:17:26.764 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:194 - Default components registered successfully. Registry info: {\n"}
+,{"stream_name":"stderr","time":130.854547835,"data":"  \"domains\": [\n"}
+,{"stream_name":"stderr","time":130.854551877,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":130.854556094,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":130.854560079,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":130.854563384,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":130.854566674,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":130.854570069,"data":"  ],\n"}
+,{"stream_name":"stderr","time":130.854573214,"data":"  \"agents\": [\n"}
+,{"stream_name":"stderr","time":130.854576454,"data":"    \"llm_agent\",\n"}
+,{"stream_name":"stderr","time":130.854579669,"data":"    \"llm_agent_gt\",\n"}
+,{"stream_name":"stderr","time":130.854583031,"data":"    \"llm_agent_solo\"\n"}
+,{"stream_name":"stderr","time":130.854591623,"data":"  ],\n"}
+,{"stream_name":"stderr","time":130.854594135,"data":"  \"users\": [\n"}
+,{"stream_name":"stderr","time":130.854596357,"data":"    \"user_simulator\",\n"}
+,{"stream_name":"stderr","time":130.854598589,"data":"    \"dummy_user\"\n"}
+,{"stream_name":"stderr","time":130.854600784,"data":"  ],\n"}
+,{"stream_name":"stderr","time":130.854602919,"data":"  \"task_sets\": [\n"}
+,{"stream_name":"stderr","time":130.854605129,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":130.85460732,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":130.854609514,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":130.854611717,"data":"    \"telecom_full\",\n"}
+,{"stream_name":"stderr","time":130.854613921,"data":"    \"telecom_small\",\n"}
+,{"stream_name":"stderr","time":130.854616119,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":130.854618297,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":130.85462052,"data":"  ]\n"}
+,{"stream_name":"stderr","time":130.854622644,"data":"}\n"}
+,{"stream_name":"stderr","time":130.854625269,"data":"\n"}
+,{"stream_name":"stderr","time":130.854640355,"data":"2026-12-16 21:17:26.693 +00:00 | INFO     | tau2.utils.llm_utils:\u003cmodule\u003e:65 - LiteLLM: Cache is disabled\n"}
+,{"stream_name":"stderr","time":130.854644739,"data":"2026-12-16 21:17:26.693 +00:00 | WARNING  | tau2.utils.llm_utils:\u003cmodule\u003e:72 - Sonnet thinking is disabled\n"}
+,{"stream_name":"stderr","time":130.854664502,"data":"2026-12-16 21:17:26.763 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:174 - Registering default components...\n"}
+,{"stream_name":"stderr","time":130.854668909,"data":"2026-12-16 21:17:26.764 +00:00 | DEBUG    | tau2.registry:\u003cmodule\u003e:194 - Default components registered successfully. Registry info: {\n"}
+,{"stream_name":"stderr","time":130.854672632,"data":"  \"domains\": [\n"}
+,{"stream_name":"stderr","time":130.854675864,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":130.854679167,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":130.854682398,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":130.854685656,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":130.854688844,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":130.854692138,"data":"  ],\n"}
+,{"stream_name":"stderr","time":130.854711519,"data":"  \"agents\": [\n"}
+,{"stream_name":"stderr","time":130.854716983,"data":"    \"llm_agent\",\n"}
+,{"stream_name":"stderr","time":130.85472414,"data":"    \"llm_agent_gt\",\n"}
+,{"stream_name":"stderr","time":130.854739804,"data":"    \"llm_agent_solo\"\n"}
+,{"stream_name":"stderr","time":130.854744167,"data":"  ],\n"}
+,{"stream_name":"stderr","time":130.854748116,"data":"  \"users\": [\n"}
+,{"stream_name":"stderr","time":130.854752448,"data":"    \"user_simulator\",\n"}
+,{"stream_name":"stderr","time":130.854756546,"data":"    \"dummy_user\"\n"}
+,{"stream_name":"stderr","time":130.854760043,"data":"  ],\n"}
+,{"stream_name":"stderr","time":130.854763357,"data":"  \"task_sets\": [\n"}
+,{"stream_name":"stderr","time":130.854766848,"data":"    \"mock\",\n"}
+,{"stream_name":"stderr","time":130.8547703,"data":"    \"airline\",\n"}
+,{"stream_name":"stderr","time":130.854773731,"data":"    \"retail\",\n"}
+,{"stream_name":"stderr","time":130.854777176,"data":"    \"telecom_full\",\n"}
+,{"stream_name":"stderr","time":130.854780658,"data":"    \"telecom_small\",\n"}
+,{"stream_name":"stderr","time":130.854784128,"data":"    \"telecom\",\n"}
+,{"stream_name":"stderr","time":130.854787651,"data":"    \"telecom-workflow\"\n"}
+,{"stream_name":"stderr","time":130.854791076,"data":"  ]\n"}
+,{"stream_name":"stderr","time":130.854794424,"data":"}\n"}
+,{"stream_name":"stdout","time":130.944606742,"data":"test_doctor_copies_locks (test_core.CliTest.test_doctor_copies_locks) ... ok\n"}
+,{"stream_name":"stdout","time":130.94464654,"data":"test_selftest_stage_parses (test_core.CliTest.test_selftest_stage_parses) ... ok\n"}
+,{"stream_name":"stdout","time":130.944650778,"data":"test_missing_trial (test_core.PassAtKTest.test_missing_trial) ... ok\n"}
+,{"stream_name":"stdout","time":130.94465384,"data":"test_pass_k (test_core.PassAtKTest.test_pass_k) ... ok\n"}
+,{"stream_name":"stdout","time":130.944656727,"data":"test_replay_counts (test_core.ReplayTest.test_replay_counts) ... ok\n"}
+,{"stream_name":"stdout","time":130.944659482,"data":"test_replay_missing_reward_counts_as_failure (test_core.ReplayTest.test_replay_missing_reward_counts_as_failure) ... ok\n"}
+,{"stream_name":"stdout","time":130.944662284,"data":"test_study_config_pins (test_core.StudyConfigTest.test_study_config_pins) ... ok\n"}
+,{"stream_name":"stdout","time":130.944665152,"data":"test_default_reward_basis (test_integrations.TaskLoadingTest.test_default_reward_basis) ... ok\n"}
+,{"stream_name":"stdout","time":130.944668553,"data":"test_task_counts (test_integrations.TaskLoadingTest.test_task_counts) ... ok\n"}
+,{"stream_name":"stdout","time":130.944688111,"data":"test_kernel_metadata_cpu (test_kaggle_push.RenderTest.test_kernel_metadata_cpu) ... ok\n"}
+,{"stream_name":"stdout","time":130.944709347,"data":"test_kernel_metadata_private_gpu_internet (test_kaggle_push.RenderTest.test_kernel_metadata_private_gpu_internet) ... ok\n"}
+,{"stream_name":"stdout","time":130.944714081,"data":"test_render_rejects_unknown_parameter (test_kaggle_push.RenderTest.test_render_rejects_unknown_parameter) ... ok\n"}
+,{"stream_name":"stdout","time":130.944718235,"data":"test_render_sets_parameters_cell (test_kaggle_push.RenderTest.test_render_sets_parameters_cell) ... ok\n"}
+,{"stream_name":"stdout","time":130.944725771,"data":"\n"}
+,{"stream_name":"stdout","time":130.944729612,"data":"----------------------------------------------------------------------\n"}
+,{"stream_name":"stdout","time":130.944735818,"data":"Ran 13 tests in 3.414s\n"}
+,{"stream_name":"stdout","time":130.944744012,"data":"\n"}
+,{"stream_name":"stdout","time":130.944746636,"data":"OK\n"}
+,{"stream_name":"stdout","time":130.94474927,"data":"\n"}
+,{"stream_name":"stdout","time":131.235788523,"data":"{\"commit\": \"d91434e73f907d77874457ebfdb25db33e71e2b2\", \"stage\": \"doctor\", \"args\": \"--target kaggle --compile-locks; .gpu/bin/python -m smallagent.cli selftest\"} 6 files\n"}
+,{"stream_name":"stderr","time":133.824463765,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":133.824500131,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":133.979778674,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":133.979809928,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":134.76946655,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to notebook\n"}
+,{"stream_name":"stderr","time":134.846111385,"data":"[NbConvertApp] Writing 16158 bytes to __notebook__.ipynb\n"}
+,{"stream_name":"stderr","time":137.437762689,"data":"[NbConvertApp] Converting notebook __notebook__.ipynb to html\n"}
+,{"stream_name":"stderr","time":137.963941542,"data":"[NbConvertApp] Writing 297006 bytes to __results__.html\n"}
+]

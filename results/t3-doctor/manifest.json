@@ -1,0 +1,37 @@
+{
+  "commit": "d91434e73f907d77874457ebfdb25db33e71e2b2",
+  "stage": "doctor",
+  "args": "--target kaggle --compile-locks; .gpu/bin/python -m smallagent.cli selftest",
+  "files": [
+    {
+      "path": "doctor.json",
+      "bytes": 712,
+      "sha256": "27b7dccbafea6ae70f95d7ff8d387589336c329a2a8e1abd87eedb3660206d1c"
+    },
+    {
+      "path": "locks/export.lock",
+      "bytes": 242621,
+      "sha256": "b91a8f2ec71549ad51d5d2a9927b3479206a09696303628f59747032ff9dbe60"
+    },
+    {
+      "path": "locks/gpu.lock",
+      "bytes": 248910,
+      "sha256": "f92bbdc5edffdf1ffd1fde57c2f699bd5dba1544b66492ea111f5e378cce900f"
+    },
+    {
+      "path": "locks/pi-arm64.lock",
+      "bytes": 37918,
+      "sha256": "f3f3a2bfed8e45cc613652201007579a4d96934bde75c17f0398f4f2942d2c00"
+    },
+    {
+      "path": "locks/tools-arm64.lock",
+      "bytes": 39232,
+      "sha256": "14cf2a27d01d8272849b3215a2b92f6f4cb2b41e215959f6a10b92da24008484"
+    },
+    {
+      "path": "selftest.txt",
+      "bytes": 1246,
+      "sha256": "429e9b30e81ddc96ac4435b955c83481692c0de5ce289208bc9a213d9604cc5a"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+test_doctor_copies_locks (test_core.CliTest.test_doctor_copies_locks) ... ok
+test_selftest_stage_parses (test_core.CliTest.test_selftest_stage_parses) ... ok
+test_missing_trial (test_core.PassAtKTest.test_missing_trial) ... ok
+test_pass_k (test_core.PassAtKTest.test_pass_k) ... ok
+test_replay_counts (test_core.ReplayTest.test_replay_counts) ... ok
+test_replay_missing_reward_counts_as_failure (test_core.ReplayTest.test_replay_missing_reward_counts_as_failure) ... ok
+test_study_config_pins (test_core.StudyConfigTest.test_study_config_pins) ... ok
+test_default_reward_basis (test_integrations.TaskLoadingTest.test_default_reward_basis) ... ok
+test_task_counts (test_integrations.TaskLoadingTest.test_task_counts) ... ok
+test_kernel_metadata_cpu (test_kaggle_push.RenderTest.test_kernel_metadata_cpu) ... ok
+test_kernel_metadata_private_gpu_internet (test_kaggle_push.RenderTest.test_kernel_metadata_private_gpu_internet) ... ok
+test_render_rejects_unknown_parameter (test_kaggle_push.RenderTest.test_render_rejects_unknown_parameter) ... ok
+test_render_sets_parameters_cell (test_kaggle_push.RenderTest.test_render_sets_parameters_cell) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 3.414s
+
+OK
