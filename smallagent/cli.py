@@ -65,7 +65,8 @@ def cmd_selftest(args) -> None:
     import unittest
 
     stream = io.StringIO()
-    suite = unittest.defaultTestLoader.discover(str(REPO / "tests"), top_level_dir=str(REPO))
+    sys.path.insert(0, str(REPO))
+    suite = unittest.defaultTestLoader.discover(str(REPO / "tests"))
     result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
     (out_root() / "selftest.txt").parent.mkdir(parents=True, exist_ok=True)
     (out_root() / "selftest.txt").write_text(stream.getvalue())
