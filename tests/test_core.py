@@ -46,5 +46,22 @@ class StudyConfigTest(unittest.TestCase):
         self.assertEqual(st["revisions"]["tau2"], "f8de30c298689cbe0117d76a378e7315a17e5bd8")
 
 
+class CliTest(unittest.TestCase):
+    def test_selftest_stage_parses(self):
+        from smallagent.cli import build_parser
+        self.assertEqual(build_parser().parse_args(["selftest"]).stage, "selftest")
+
+    def test_doctor_copies_locks(self):
+        import tempfile
+        from pathlib import Path
+        from smallagent.remote import copy_locks
+        with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as dst:
+            Path(src, "gpu.lock").write_text("a")
+            Path(src, "export.lock").write_text("b")
+            Path(src, "gpu.in").write_text("c")
+            self.assertEqual(copy_locks(Path(src), Path(dst)), ["export.lock", "gpu.lock"])
+            self.assertEqual(Path(dst, "locks", "gpu.lock").read_text(), "a")
+
+
 if __name__ == "__main__":
     unittest.main()

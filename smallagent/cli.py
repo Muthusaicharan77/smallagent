@@ -53,9 +53,25 @@ def cmd_doctor(args) -> None:
         from smallagent import remote
 
         info.update(remote.doctor(args.target, compile_locks=args.compile_locks))
+        info["locks_copied"] = remote.copy_locks(REPO / "deps", out_root())
     name = "platform.json" if args.target == "pi" else "doctor.json"
     write_json(out_root() / name, info)
     print(json.dumps(info, indent=2))
+
+
+def cmd_selftest(args) -> None:
+    """Run the whole unittest suite here and keep its output in the output root."""
+    import io
+    import unittest
+
+    stream = io.StringIO()
+    suite = unittest.defaultTestLoader.discover(str(REPO / "tests"), top_level_dir=str(REPO))
+    result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
+    (out_root() / "selftest.txt").parent.mkdir(parents=True, exist_ok=True)
+    (out_root() / "selftest.txt").write_text(stream.getvalue())
+    print(stream.getvalue()[-2000:])
+    if not result.wasSuccessful():
+        raise SystemExit(1)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -69,6 +85,7 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--target", choices=["pi", "kaggle", "colab"], required=True)
     d.add_argument("--compile-locks", action="store_true")
     d.set_defaults(func=cmd_doctor)
+    sub.add_parser("selftest", help="run the unittest suite").set_defaults(func=cmd_selftest)
     return p
 
 

@@ -1,0 +1,35 @@
+# CPU export environment (spec "Environment"): deps/gpu.in with CPU torch and no bitsandbytes,
+# plus the pinned llama.cpp b13382 converter requirements. CPython 3.11.13.
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.11.0%2Bcpu-cp311-cp311-manylinux_2_28_x86_64.whl#sha256=8a56a8c95531ef0e454510ba8bbd9d11dc7a9000337265210b10f6bfeacdd485
+transformers==4.57.6
+peft==0.18.1
+accelerate==1.12.0
+litellm==1.83.11
+fastapi==0.124.4
+uvicorn==0.34.0
+pdm-backend==2.4.8
+numpy==2.2.6
+sentencepiece==0.2.1
+protobuf==4.25.8
+fs
+rich
+ruff>=0.9.1
+watchdog>=6.0.0
+plotly>=6.0.0
+scikit-learn>=1.6.1
+tabulate>=0.9.0
+pydantic-argparse>=0.10.0
+pytest>=8.3.5
+pandas>=2.2.3
+psutil>=7.0.0
+loguru>=0.7.3
+docstring-parser>=0.16
+tenacity>=9.0.0
+matplotlib>=3.10.1
+seaborn>=0.13.2
+redis>=5.2.1
+deepdiff>=8.4.2
+addict>=2.4.0
+PyYAML>=6.0.2
+toml>=0.10.2
+langfuse>=2.60.7
