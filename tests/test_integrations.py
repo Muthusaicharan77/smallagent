@@ -243,3 +243,82 @@ class TrainLoopTest(unittest.TestCase):
         total, n = example_loss(model, ex, torch.device("cpu"))
         self.assertEqual(n, 5)
         self.assertAlmostEqual(float(total) / n, float(full), places=5)
+
+
+@unittest.skipUnless(importlib.util.find_spec("torch") and importlib.util.find_spec("transformers"), "needs torch")
+class FastDecodeTest(unittest.TestCase):
+    def _model(self, device="cpu"):
+        import torch
+        from transformers import Qwen3Config, Qwen3ForCausalLM
+        torch.manual_seed(0)
+        return Qwen3ForCausalLM(Qwen3Config(
+            vocab_size=64, hidden_size=32, intermediate_size=64, num_hidden_layers=2, num_attention_heads=4,
+            num_key_value_heads=2, head_dim=8, max_position_embeddings=4096, attn_implementation="sdpa")).to(device).eval()
+
+    def test_one_token_attention_equals_sdpa(self):
+        from types import SimpleNamespace
+
+        import torch
+        from transformers.integrations.sdpa_attention import sdpa_attention_forward
+
+        from smallagent.attention import one_token_attention
+        torch.manual_seed(1)
+        q, k, v = torch.randn(3, 4, 1, 8), torch.randn(3, 2, 20, 8), torch.randn(3, 2, 20, 8)
+        module = SimpleNamespace(num_key_value_groups=2, is_causal=True)
+        padded = torch.ones(3, 1, 1, 20, dtype=torch.bool)
+        padded[1, ..., :7] = False
+        for mask in (None, padded):
+            want = sdpa_attention_forward(module, q, k, v, mask, scaling=8 ** -0.5)[0]
+            got = one_token_attention(module, q, k, v, mask, scaling=8 ** -0.5)[0]
+            self.assertEqual(got.shape, want.shape)
+            self.assertTrue(torch.allclose(got, want, atol=1e-5), (got - want).abs().max())
+
+    def test_buffer_cache_equals_dynamic_cache(self):
+        import torch
+        from transformers import DynamicCache
+
+        from smallagent.attention import buffer_cache
+        model = self._model()
+        ids = torch.randint(0, 64, (1, 40))
+        for slack in (1, 8, 1024):  # forces many, some and no reallocations
+            a, b = DynamicCache(), buffer_cache(slack)
+            with torch.inference_mode():
+                for cache in (a, b):
+                    model(input_ids=ids[:, :30], past_key_values=cache)
+                    for t in range(30, 35):
+                        model(input_ids=ids[:, t:t + 1], past_key_values=cache)
+                    cache.crop(12)  # a new turn shares only 12 tokens
+                    self.assertEqual(cache.get_seq_length(), 12)
+                x = model(input_ids=ids[:, 20:33], past_key_values=a).logits
+                y = model(input_ids=ids[:, 20:33], past_key_values=b).logits
+            self.assertTrue(torch.allclose(x, y, atol=1e-5))
+            self.assertEqual(b.get_seq_length(), 25)
+            for la, lb in zip(a.layers, b.layers):
+                self.assertTrue(torch.allclose(la.keys, lb.keys, atol=1e-5))
+
+    def test_generation_is_unchanged(self):
+        import torch
+
+        from smallagent.attention import buffer_cache
+        from smallagent.serve import use_efficient_attention
+        model = self._model()
+        ids = torch.randint(0, 64, (2, 50))
+        mask = torch.ones_like(ids)
+        mask[0, :9] = 0  # left padding
+        kw = dict(input_ids=ids, attention_mask=mask, max_new_tokens=30, do_sample=False, pad_token_id=0)
+        from transformers.integrations.sdpa_attention import sdpa_attention_forward
+        from transformers.modeling_utils import AttentionInterface
+        AttentionInterface.register("sdpa", sdpa_attention_forward)
+        before = model.generate(**kw)
+        use_efficient_attention()
+        self.assertEqual(before.tolist(), model.generate(past_key_values=buffer_cache(), **kw).tolist())
+
+
+@unittest.skipUnless(_have_cuda(), "needs CUDA")
+class DecodeSpeedTest(unittest.TestCase):
+    def test_decoding_at_long_context(self):
+        from smallagent.serve import check_decode_speed
+        r = check_decode_speed(device=0)
+        print(r)
+        self.assertTrue(r["identical"], r)
+        self.assertGreater(r["speedup"], 1.5, r)

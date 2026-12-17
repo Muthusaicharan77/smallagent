@@ -17,6 +17,7 @@ import threading
 import time
 from concurrent.futures import Future
 
+from smallagent import attention
 from smallagent.models import chat_response, fits_context, parse_qwen_output, to_template_messages
 
 GEN_CAP = 384
@@ -113,6 +114,7 @@ def use_efficient_attention() -> None:
         raise RuntimeError("transformers changed its SDPA integration; recheck use_efficient_attention")
     sdpa_attention.use_gqa_in_sdpa = lambda *args, **kwargs: False
     torch.backends.cuda.enable_math_sdp(False)
+    attention.install()
 
 
 class Generator:
@@ -165,15 +167,14 @@ class Generator:
             kwargs.update(do_sample=False, temperature=None, top_p=None, top_k=None)
         enc = self.tok.pad({"input_ids": [ids for ids, _ in batch]}, return_tensors="pt")
         enc = {k: v.to(self.device) for k, v in enc.items()}
-        reused, cache = 0, None
-        if self.prefix_slots and len(batch) == 1:
-            reused, cache = self._take_cache(batch[0][0])
-            kwargs["past_key_values"] = cache
+        reuse = bool(self.prefix_slots and len(batch) == 1)
+        reused, cache = self._take_cache(batch[0][0]) if reuse else (0, attention.buffer_cache())
+        kwargs["past_key_values"] = cache
         t0 = time.perf_counter()
         with torch.inference_mode():
             out = self.model.generate(**enc, **kwargs)
         gen_s = time.perf_counter() - t0
-        if cache is not None:
+        if reuse:
             self._slots.append((out[0][:cache.get_seq_length()].tolist(), cache))
         width = enc["input_ids"].shape[1]
         results = []
@@ -193,8 +194,6 @@ class Generator:
 
     def _take_cache(self, ids: list[int]):
         """A cache holding the longest known prefix of ids, or an empty one; evicts the oldest slot."""
-        from transformers import DynamicCache
-
         i, n = pick_slot([s for s, _ in self._slots], ids, minimum=64)
         if i is not None:
             _, cache = self._slots.pop(i)
@@ -202,7 +201,7 @@ class Generator:
             return n, cache
         while len(self._slots) >= self.prefix_slots:
             self._slots.pop(0)
-        return 0, DynamicCache()
+        return 0, attention.buffer_cache()
 
     @staticmethod
     def _sampled(p: dict) -> bool:
@@ -350,6 +349,39 @@ def check_prefix_cache(device: int = 0, turns: int = 4, max_tokens: int = 64) ->
     return {"identical": runs[0]["texts"] == runs[1]["texts"], "turns_equal": [a == b for a, b in zip(
                 runs[0]["texts"], runs[1]["texts"])], "uncached_s": runs[0]["s"], "cached_s": runs[1]["s"],
             "reused_tokens": runs[1]["reused"], "prompt_tokens_last_turn": runs[1]["prompt_tokens"]}
+
+
+def check_decode_speed(device: int = 0, context: int = 7000, new_tokens: int = 48) -> dict:
+    """Seconds per decoded token of the NF4 student at a long context, with Transformers' own
+    single-token attention and cache and with ours."""
+    import torch
+    from transformers import DynamicCache
+    from transformers.integrations.sdpa_attention import sdpa_attention_forward
+    from transformers.modeling_utils import AttentionInterface
+
+    from smallagent.cli import load_study
+
+    student = load_study()["revisions"]["student"]
+    gen = Generator(student["repo"], student["rev"], device)
+    text = " ".join(f"Booking {i} costs {i * 7 % 900} dollars and leaves at {i % 24}:00." for i in range(context // 10))
+    ids = torch.tensor([gen.tok(text, add_special_tokens=False)["input_ids"][:context]], device=gen.model.device)
+    seconds, tokens = {}, {}
+    for name in ("stock", "grouped_attention", "grouped_attention_and_buffer"):
+        AttentionInterface.register("sdpa", sdpa_attention_forward) if name == "stock" else attention.install()
+        cache = attention.buffer_cache() if name.endswith("buffer") else DynamicCache()
+        with torch.inference_mode():
+            step = gen.model(input_ids=ids, past_key_values=cache, logits_to_keep=1).logits[:, -1:].argmax(-1)
+            out = [step]
+            torch.cuda.synchronize(device)
+            t0 = time.perf_counter()
+            for _ in range(new_tokens):
+                out.append(gen.model(input_ids=out[-1], past_key_values=cache).logits[:, -1:].argmax(-1))
+            torch.cuda.synchronize(device)
+            seconds[name] = round((time.perf_counter() - t0) / new_tokens, 4)
+        tokens[name] = torch.cat(out, dim=1)[0].tolist()
+    return {"context": ids.shape[1], "s_per_token": seconds,
+            "identical": len({tuple(t) for t in tokens.values()}) == 1,
+            "speedup": round(seconds["stock"] / seconds["grouped_attention_and_buffer"], 2)}
 
 
 def main(argv=None) -> None:
