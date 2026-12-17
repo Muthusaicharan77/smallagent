@@ -1,0 +1,84 @@
+{
+  "arms": [
+    "base",
+    "teacher-only",
+    "teacher"
+  ],
+  "caps": {
+    "batch_wall_hours": 9,
+    "consecutive_tool_errors": 10,
+    "gen_tokens": 384,
+    "harness_steps": 50,
+    "inference_tokens": 16384,
+    "train_tokens": 4096
+  },
+  "engine": {
+    "name": "transformers",
+    "prefix_slots": 1
+  },
+  "german_instruction": "Antworte in nat\u00fcrlichem Deutsch. Behalte IDs, Funktionsnamen, Parameterwerte und Steuerzeichen exakt bei.",
+  "languages": [
+    "en",
+    "de"
+  ],
+  "protocol": {
+    "de": "385f3f4b9fc8939476da51c7abe7b4d96628553e82686aef8757e02fbaa0d5d9",
+    "en": "63debab317bd5c62c08af7e0ce824c7ec37b81644009d1caf833c86df19ac41f"
+  },
+  "revisions": {
+    "hosted": "gemini-3-flash-preview",
+    "llama_cpp": "b13382",
+    "student": {
+      "repo": "Qwen/Qwen3-4B-Instruct-2507",
+      "rev": "cdbee75f17c01a7cc42f958dc650907174af0554"
+    },
+    "tau2": "f8de30c298689cbe0117d76a378e7315a17e5bd8",
+    "tau2_tag": "v0.2.0",
+    "teacher": {
+      "repo": "Qwen/Qwen3-14B",
+      "rev": "40c069824f4251a91eefaf281ebe4c544efd3e18"
+    },
+    "teacher_awq": {
+      "repo": "Qwen/Qwen3-14B-AWQ",
+      "rev": "31c69efc29464b6bb0aee1398b5a7b50a99340c3"
+    },
+    "teacher_fallback": {
+      "repo": "Qwen/Qwen3-8B",
+      "rev": "b968826d9c46dd6066d109eabc6255188de91218"
+    },
+    "toolace": {
+      "repo": "Team-ACE/ToolACE",
+      "rev": "6bda777c88d21e5a204703c1ee45597a8fa4f734"
+    }
+  },
+  "sampling": {
+    "user_temperature": 0.6,
+    "user_top_p": 0.95
+  },
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "simulator": "qwen3-14b-nf4",
+  "tasks": {
+    "airline": [
+      "7",
+      "10",
+      "41",
+      "16"
+    ],
+    "retail": [
+      "71",
+      "54",
+      "8",
+      "95"
+    ],
+    "telecom": [
+      "[mobile_data_issue]bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_disabled_off[PERSONA:Easy]",
+      "[mobile_data_issue]airplane_mode_on|bad_network_preference|bad_vpn|data_saver_mode_on|data_usage_exceeded|user_abroad_roaming_enabled_off[PERSONA:None]",
+      "[service_issue]break_apn_settings|overdue_bill_suspension|unseat_sim_card[PERSONA:Hard]",
+      "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_app_sms_permission|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:None]"
+    ]
+  }
+}

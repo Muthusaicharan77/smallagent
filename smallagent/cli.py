@@ -13,6 +13,7 @@ from pathlib import Path
 from smallagent.paths import out_root, write_json
 
 REPO = Path(__file__).resolve().parent.parent
+PANEL = REPO / "results" / "panel.json"
 
 
 def load_study() -> dict:
@@ -118,6 +119,27 @@ def cmd_train(args) -> None:
         train.fit(load_study(), args.arm, args.epochs, out_root(), args.resume, args.hours)
 
 
+def cmd_panel(args) -> None:
+    from smallagent.evaluate import freeze_panel
+
+    if PANEL.exists():
+        raise SystemExit(f"{PANEL} is already frozen")
+    write_json(PANEL, freeze_panel(load_study()))
+    print(PANEL.read_text())
+
+
+def cmd_evaluate(args) -> None:
+    from smallagent.evaluate import evaluate
+
+    evaluate(load_study(), args.arm, args.hours, PANEL)
+
+
+def cmd_report(args) -> None:
+    from smallagent.report import write_report
+
+    print(json.dumps(write_report(Path(args.runs), PANEL, Path(args.dest)), indent=2))
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="smallagent")
     sub = p.add_subparsers(dest="stage", required=True)
@@ -153,6 +175,15 @@ def build_parser() -> argparse.ArgumentParser:
     f.add_argument("--resume", action="store_true")
     f.add_argument("--hours", type=float, default=8.5, help="save a checkpoint and pause after this many hours")
     f.set_defaults(func=cmd_train)
+    sub.add_parser("panel", help="freeze the evaluation panel").set_defaults(func=cmd_panel)
+    e = sub.add_parser("evaluate", help="run one arm on the frozen panel, resumable")
+    e.add_argument("--arm", choices=["base", "teacher-only", "teacher"], required=True)
+    e.add_argument("--hours", type=float, default=8.5, help="start no new episode after this many hours")
+    e.set_defaults(func=cmd_evaluate)
+    o = sub.add_parser("report", help="score saved episodes")
+    o.add_argument("--runs", required=True)
+    o.add_argument("--dest", default="results/t8-evaluation")
+    o.set_defaults(func=cmd_report)
     return p
 
 

@@ -1,6 +1,6 @@
 {
-  "arms": ["base", "teacher-only", "mixed", "teacher", "hosted"],
-  "simulators": ["gemini-3-flash-preview", "qwen3-14b-nf4", "qwen3-4b-trace-nf4"],
+  "arms": ["base", "teacher-only", "teacher"],
+  "simulators": ["qwen3-14b-nf4", "qwen3-4b-trace-nf4"],
   "revisions": {
     "tau2": "f8de30c298689cbe0117d76a378e7315a17e5bd8",
     "tau2_tag": "v0.2.0",
@@ -26,8 +26,8 @@
     "train_seed": 31,
     "holdout_seed": 47,
     "trace_seeds": [37, 41],
-    "target_train_per_domain": 90,
-    "min_train_per_domain": 70,
+    "target_train_per_domain": 40,
+    "min_train_per_domain": 30,
     "holdout_per_domain": 8,
     "yield_floor": 0.40,
     "teacher_max_tokens": 10240,
@@ -41,11 +41,11 @@
   },
   "eval": {
     "seeds": [17, 29, 43],
-    "panel_per_domain": 6,
+    "panel_per_domain": 4,
     "languages": ["en", "de"],
     "domains": ["airline", "retail", "telecom"],
     "bootstrap": {"n": 2000, "seed": 314159},
     "illustrative_usd_per_gpu_hour": 0.20
   },
-  "budget_gpu_hours": {"setup_pilots": 12, "trace_generation": 20, "training": 12, "evaluation": 13, "total": 50}
+  "budget_gpu_hours": {"setup_pilots": 12, "trace_generation": 10, "training": 7, "evaluation": 21, "total": 50}
 }

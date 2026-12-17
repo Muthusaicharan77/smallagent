@@ -70,3 +70,14 @@ outside them is a new question. Where a decision differs from `docs/spec.md`, th
   Transformers engine projects to 43-52 GPU-hours of evaluation against 13 planned. Every arm uses the same engine.
 - One test run of at most 60 minutes. Setup GPU budget: 12 GPU-hours (was 10); project total stays 50.
 - Adopt it only if it is at least 2.5x faster than 158.5 s per conversation (63 s or less). Otherwise stop and ask.
+
+## Fast version, 2026-12-17 (approved by him; replaces earlier scope where they differ)
+- vLLM was tested and failed. The project's own Transformers engine is used, with the prefix cache, one
+  conversation at a time.
+- **Arms:** base 4B, teacher-only fine-tuned 4B, 14B teacher. Cut: mixed arm (ToolACE training) and the hosted Gemini arm.
+- **Simulated customer:** Qwen3-14B for every arm. Gemini is not used, so no API key is needed.
+- **Training data:** about 40 accepted teacher conversations per domain (at least 30) plus 8 holdouts.
+- **Evaluation:** 4 tasks per domain, English and German, three seeds: 72 conversations per arm, 216 in total.
+- **Cut for now, can be added later:** GGUF export, Raspberry Pi demo and recording.
+- **GPU budget, two T4s counted as two:** setup 12, traces 10, training 7, evaluation 21. Total stays 50.
+- With 12 tasks only large differences can be shown. Results are published as measured, including a null result.

@@ -1,8 +1,13 @@
 """Metrics and reports computed from saved episode files (pure Python, runs on the Pi)."""
+import csv
 import hashlib
+import json
 import math
 import random
 from math import comb
+from pathlib import Path
+
+from smallagent.paths import write_json
 
 
 def pass_at_k(outcomes: list[int], k: int) -> float:
@@ -84,3 +89,97 @@ def paired_bootstrap(a: dict, b: dict, n: int = 2000, seed: int = 314159) -> tup
     rng = random.Random(seed)
     means = sorted(sum(sum(rng.choices(x, k=len(x))) / len(x) for x in diffs) / len(diffs) for _ in range(n))
     return _percentile(means, 0.025), _percentile(means, 0.975)
+
+
+def _cells(episodes: list[dict], panel: dict) -> dict:
+    """{(arm, lang): {domain: {task: {seed: episode}}}}, checked against the frozen panel."""
+    cells: dict = {}
+    for ep in episodes:
+        if ep["simulator"] != panel["simulator"] or ep["protocol_hash"] != panel["protocol"][ep["lang"]]:
+            raise ValueError(f"episode of another simulator or protocol: {ep['simulator']}")
+        if ep["task_id"] not in panel["tasks"].get(ep["domain"], []) or ep["seed"] not in panel["seeds"]:
+            raise ValueError(f"episode outside the panel: {ep['domain']} {ep['task_id']} {ep['seed']}")
+        seeds = cells.setdefault((ep["arm"], ep["lang"]), {}).setdefault(ep["domain"], {}).setdefault(ep["task_id"], {})
+        if ep["seed"] in seeds:
+            raise ValueError(f"episode saved twice: {ep['arm']} {ep['domain']} {ep['task_id']} {ep['seed']}")
+        seeds[ep["seed"]] = ep
+    return cells
+
+
+def _pass_values(cell: dict, panel: dict, k: int) -> dict | None:
+    """{domain: {task: pass^k}}, or None if any episode of the cell is missing."""
+    values: dict = {}
+    for domain, tasks in panel["tasks"].items():
+        for task in tasks:
+            seeds = cell.get(domain, {}).get(task, {})
+            if set(seeds) != set(panel["seeds"]):
+                return None
+            values.setdefault(domain, {})[task] = pass_at_k([1 if e["reward"] >= 1 else 0 for e in seeds.values()], k)
+    return values
+
+
+def _macro(values: dict) -> float:
+    return sum(sum(t.values()) / len(t) for t in values.values()) / len(values)
+
+
+def _communication_only(ep: dict) -> bool:
+    """The right database changes, but a required phrase was not said."""
+    info = ((ep.get("simulation") or {}).get("reward_info") or {}).get("reward_breakdown") or {}
+    return info.get("COMMUNICATE") == 0 and all(v >= 1 for k, v in info.items() if k != "COMMUNICATE")
+
+
+def summarize(episodes: list[dict], panel: dict) -> list[dict]:
+    """One row per arm and language. Cells with missing episodes carry no pass rates."""
+    cells, rows = _cells(episodes, panel), []
+    planned = len(panel["seeds"]) * sum(len(t) for t in panel["tasks"].values())
+    for arm in panel["arms"]:
+        for lang in panel["languages"]:
+            cell = cells.get((arm, lang), {})
+            eps = [e for tasks in cell.values() for seeds in tasks.values() for e in seeds.values()]
+            p1, p3 = _pass_values(cell, panel, 1), _pass_values(cell, panel, 3)
+            row = {"arm": arm, "lang": lang, "simulator": panel["simulator"], "episodes": len(eps), "planned": planned,
+                   "complete": p1 is not None, "pass1": None, "pass1_low": None, "pass1_high": None, "pass3": None,
+                   **{f"pass1_{d}": None for d in panel["tasks"]}}
+            if p1 is not None:
+                zero = {d: {t: 0.0 for t in v} for d, v in p1.items()}
+                low, high = paired_bootstrap(p1, zero)
+                row.update(pass1=_macro(p1), pass1_low=low, pass1_high=high, pass3=_macro(p3),
+                           **{f"pass1_{d}": sum(v.values()) / len(v) for d, v in p1.items()})
+            walls = sorted(e["wall_s"] for e in eps)
+            row.update(max_steps=sum("max_steps" in e["termination"] for e in eps),
+                       too_many_errors=sum("too_many_errors" in e["termination"] for e in eps),
+                       context_cap=sum(e["termination"] == "context_cap" for e in eps),
+                       communication_only=sum(_communication_only(e) for e in eps),
+                       wall_p50_s=_percentile(walls, 0.5) if walls else None,
+                       wall_p95_s=_percentile(walls, 0.95) if walls else None)
+            rows.append(row)
+    return rows
+
+
+def compare(episodes: list[dict], panel: dict) -> list[dict]:
+    """Paired pass^1 differences in percentage points with 95% task-bootstrap intervals, complete cells only."""
+    values = {key: _pass_values(cell, panel, 1) for key, cell in _cells(episodes, panel).items()}
+    pairs = [(f"{arm} - base ({lang})", (arm, lang), ("base", lang)) for arm in panel["arms"] if arm != "base"
+             for lang in panel["languages"]]
+    pairs += [(f"{arm}: de - en", (arm, "de"), (arm, "en")) for arm in panel["arms"]]
+    out = []
+    for name, a, b in pairs:
+        if values.get(a) and values.get(b):
+            low, high = paired_bootstrap(values[a], values[b])
+            out.append({"name": name, "pass1_points": 100 * (_macro(values[a]) - _macro(values[b])),
+                        "low": 100 * low, "high": 100 * high})
+    return out
+
+
+def write_report(runs: Path, panel_path: Path, out_dir: Path) -> dict:
+    """results.csv, comparisons.json from every saved episode under runs/."""
+    panel = json.loads(panel_path.read_text())
+    episodes = [json.loads(p.read_text()) for p in sorted(runs.rglob("*.json"))]
+    rows, comparisons = summarize(episodes, panel), compare(episodes, panel)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    with open(out_dir / "results.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, rows[0].keys())
+        w.writeheader()
+        w.writerows(rows)
+    write_json(out_dir / "comparisons.json", comparisons)
+    return {"rows": rows, "comparisons": comparisons}

@@ -37,12 +37,12 @@ class StudyConfigTest(unittest.TestCase):
     def test_study_config_pins(self):
         from smallagent.cli import load_study
         st = load_study()
-        self.assertEqual(st["arms"], ["base", "teacher-only", "mixed", "teacher", "hosted"])
+        self.assertEqual(st["arms"], ["base", "teacher-only", "teacher"])
         self.assertEqual(st["caps"], {"train_tokens": 4096, "inference_tokens": 16384,
                                       "gen_tokens": 384, "harness_steps": 50,
                                       "consecutive_tool_errors": 10, "batch_wall_hours": 9})
         self.assertEqual(st["eval"]["seeds"], [17, 29, 43])
-        self.assertEqual(st["eval"]["panel_per_domain"], 6)
+        self.assertEqual(st["eval"]["panel_per_domain"], 4)
         self.assertEqual(st["revisions"]["tau2"], "f8de30c298689cbe0117d76a378e7315a17e5bd8")
 
 
