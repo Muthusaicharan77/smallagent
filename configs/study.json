@@ -46,5 +46,5 @@
     "bootstrap": {"n": 2000, "seed": 314159},
     "illustrative_usd_per_gpu_hour": 0.20
   },
-  "budget_gpu_hours": {"setup_pilots": 5, "trace_generation": 20, "training": 12, "evaluation": 13, "total": 50}
+  "budget_gpu_hours": {"setup_pilots": 10, "trace_generation": 20, "training": 12, "evaluation": 13, "total": 50}
 }

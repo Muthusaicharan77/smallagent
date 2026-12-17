@@ -60,3 +60,7 @@ outside them is a new question. Where a decision differs from `docs/spec.md`, th
 - **ToolACE:** only about 470-590 complete English tool episodes exist, not 2,024. The 24 holdout
   rows and the first training rows are complete episodes; call-only rows (request and correct call)
   fill training up to 2,000. The counts of both kinds are reported.
+
+## Added 2026-12-17 (Task 4, approved by him)
+- **Setup GPU budget:** 10 GPU-hours instead of 5, counting each reserved T4. The project total stays 50.
+  One run of at most 90 minutes measures the faster decoding. If the evaluation still does not fit, stop and ask.
