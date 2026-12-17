@@ -215,6 +215,8 @@ class TeacherLedgerTest(unittest.TestCase):
         self.assertAlmostEqual(r["projected_hours_minimum"], 2.0 + 93 * 120 * 1.2 / 3600, places=3)
         self.assertEqual(r["stop"], [])
         self.assertIn("yield", r["stop"][0] if (r := size_plan(summary(0.3, 60.0), 1, 20, 1.0))["stop"] else "")
+        one, two = (size_plan(summary(0.6, 120.0), 2.0, 20.0, 1.0, gpus=n)["projected_hours_minimum"] for n in (1, 2))
+        self.assertAlmostEqual(two - 2.0, 2 * (one - 2.0), places=2)  # every reserved GPU counts
         self.assertIn("budget", size_plan(summary(0.5, 2000.0), 1, 20, 1.0)["stop"][0])
 
 

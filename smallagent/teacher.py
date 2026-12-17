@@ -14,6 +14,7 @@ from smallagent.data import next_attempt, size_plan, summarize_attempts, write_j
 from smallagent.pilot import all_failing
 
 TRACE_SIMULATOR = "qwen3-4b-trace-nf4"
+GPUS = 2  # one T4 for the teacher, one for the simulated user
 PILOT_COUNTS = {"train": 30, "holdout": 10}
 
 
@@ -133,13 +134,13 @@ def build_teacher(study: dict, out_dir: Path, pilot: bool, hours: float, concurr
         session = teacher["sessions"][0]
         sizing = size_plan(summarize_attempts(first, seeds), spent, budget, max(1.0, session["parallel"]),
                            cfg["target_train_per_domain"], cfg["min_train_per_domain"], cfg["holdout_per_domain"],
-                           cfg["yield_floor"])
+                           cfg["yield_floor"], gpus=GPUS)
         teacher["sizing"] = sizing
         write_json(counts_path, counts)
         if sizing["stop"]:
             raise SystemExit("stop and ask: " + "; ".join(sizing["stop"]))
         plan = sizing["plan"]
-    hours = min(hours, budget - spent)
+    hours = min(hours, (budget - spent) / GPUS)
     logs = out_dir.parent / "logs" / f"teacher-{len(teacher['sessions'])}"
     logger.remove()
     logs.mkdir(parents=True, exist_ok=True)
@@ -153,7 +154,7 @@ def build_teacher(study: dict, out_dir: Path, pilot: bool, hours: float, concurr
         run_s = time.monotonic() - t1
     new = attempts[before:]
     teacher["sessions"].append({"pilot": pilot, "attempts": len(new), "concurrency": concurrency, "prefix_slots": prefix_slots,
-                                "gpu_hours": round((time.monotonic() - t0) / 3600, 4),
+                                "gpu_hours": round(GPUS * (time.monotonic() - t0) / 3600, 4),
                                 "parallel": round(sum(a["wall_s"] for a in new) / run_s, 3) if new else 1.0})
     teacher["streams"] = summarize_attempts(attempts, seeds)
     rows = [a["row"] for a in attempts if a["accepted"]]

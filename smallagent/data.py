@@ -286,10 +286,11 @@ def summarize_attempts(attempts: list[dict], seeds) -> dict:
 
 
 def size_plan(pilot: dict, spent_hours: float, budget_hours: float, parallel: float = 1.0, target: int = 90,
-              minimum: int = 70, holdout: int = 8, floor: float = 0.40) -> dict:
+              minimum: int = 70, holdout: int = 8, floor: float = 0.40, gpus: int = 1) -> dict:
     """Candidate ceilings per domain from the pilot, projected GPU-hours and reasons to stop.
 
-    parallel is the measured episode-time divided by session time (1 for single-stream).
+    parallel is the measured episode-time divided by session time (1 for single-stream). Every
+    GPU reserved for the session counts: an hour on two T4s is two GPU-hours.
     """
     plan, stop, rest = {}, [], 0.0
     for domain, s in pilot.items():
@@ -303,7 +304,7 @@ def size_plan(pilot: dict, spent_hours: float, budget_hours: float, parallel: fl
                         "holdout": {"target": holdout, "ceiling": min(40, max(20, math.ceil(holdout / pooled - 1e-9)))}}
         need = math.ceil(max(0, minimum - t["accepted"]) / y - 1e-9)
         need_h = math.ceil(max(0, holdout - h["accepted"]) / pooled - 1e-9)
-        rest += (need * t["wall_s_per_candidate"] + need_h * h["wall_s_per_candidate"]) / parallel / 3600
+        rest += (need * t["wall_s_per_candidate"] + need_h * h["wall_s_per_candidate"]) * gpus / parallel / 3600
     projected = spent_hours + rest * 1.2
     if projected > budget_hours:
         stop.append(f"projected {projected:.1f} GPU-hours to the minimum exceeds the budget of {budget_hours}")
