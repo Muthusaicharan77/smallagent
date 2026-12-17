@@ -1,5 +1,7 @@
 """Metrics and reports computed from saved episode files (pure Python, runs on the Pi)."""
+import hashlib
 import math
+import random
 from math import comb
 
 
@@ -48,3 +50,37 @@ def project_quota(sim_calls: float, agent_calls: float, episodes: int, hosted_ep
         return math.ceil(requests * (1 + reserve) / rpd - 1e-9)
     return {"sim_requests": sim, "agent_requests": agent, "rpd": rpd, "reserve": reserve,
             "days_hosted_sim": days(sim + agent), "days_local_sim": days(agent)}
+
+
+def make_panel(tasks_by_domain: dict[str, list], size: int) -> dict:
+    """Task IDs per domain: the first `size` by SHA-256 of "31:<domain>:<id>", without the pilot task.
+
+    The pilot used the first task of each domain as the harness loads them.
+    """
+    panel = {}
+    for domain, tasks in tasks_by_domain.items():
+        ids = [str(t.id) for t in tasks[1:]]
+        if len(ids) < size:
+            raise ValueError(f"{domain}: {len(ids)} tasks, need {size}")
+        panel[domain] = sorted(ids, key=lambda i: hashlib.sha256(f"31:{domain}:{i}".encode()).hexdigest())[:size]
+    return panel
+
+
+def _percentile(ordered: list[float], q: float) -> float:
+    at = q * (len(ordered) - 1)
+    low = math.floor(at)
+    high = min(low + 1, len(ordered) - 1)
+    return ordered[low] + (ordered[high] - ordered[low]) * (at - low)
+
+
+def paired_bootstrap(a: dict, b: dict, n: int = 2000, seed: int = 314159) -> tuple[float, float]:
+    """95% interval of the equal-domain mean of a - b; tasks are resampled within each domain.
+
+    a, b: {domain: {task id: value}} over the same tasks.
+    """
+    if {d: set(t) for d, t in a.items()} != {d: set(t) for d, t in b.items()}:
+        raise ValueError("a and b must cover the same tasks")
+    diffs = [[a[d][t] - b[d][t] for t in sorted(a[d])] for d in sorted(a)]
+    rng = random.Random(seed)
+    means = sorted(sum(sum(rng.choices(x, k=len(x))) / len(x) for x in diffs) / len(diffs) for _ in range(n))
+    return _percentile(means, 0.025), _percentile(means, 0.975)

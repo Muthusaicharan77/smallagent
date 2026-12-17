@@ -171,6 +171,38 @@ class ServeLogicTest(unittest.TestCase):
         self.assertFalse(fits_context(16001, 384, 16384))
 
 
+class PanelTest(unittest.TestCase):
+    def test_panel_skips_pilot_task_and_ranks_by_hash(self):
+        import hashlib
+        from types import SimpleNamespace as T
+
+        from smallagent.report import make_panel
+        tasks = {"airline": [T(id=str(i)) for i in range(20)], "retail": [T(id=str(i)) for i in range(20)]}
+        panel = make_panel(tasks, 6)
+        self.assertEqual(panel, make_panel({d: t[:1] + t[:0:-1] for d, t in tasks.items()}, 6))
+        for d in tasks:
+            rank = lambda i: hashlib.sha256(f"31:{d}:{i}".encode()).hexdigest()
+            self.assertEqual(panel[d], sorted((str(i) for i in range(1, 20)), key=rank)[:6])  # "0" was the pilot task
+        with self.assertRaises(ValueError):
+            make_panel({"airline": tasks["airline"][:6]}, 6)
+
+    def test_paired_bootstrap(self):
+        from smallagent.report import paired_bootstrap
+        a = {"airline": {"1": 1.0, "2": 0.0}, "retail": {"3": 1 / 3, "4": 2 / 3}}
+        self.assertEqual(paired_bootstrap(a, a), (0.0, 0.0))
+        up = {d: {t: v + 0.1 for t, v in x.items()} for d, x in a.items()}
+        lo, hi = paired_bootstrap(up, a)
+        self.assertAlmostEqual(lo, 0.1)
+        self.assertAlmostEqual(hi, 0.1)
+        b = {"airline": {"1": 0.0, "2": 0.0}, "retail": {"3": 1 / 3, "4": 0.0}}
+        lo, hi = paired_bootstrap(a, b)
+        self.assertEqual((lo, hi), paired_bootstrap(a, b))  # seeded
+        self.assertLess(lo, 5 / 12)
+        self.assertGreater(hi, 5 / 12)
+        with self.assertRaises(ValueError):
+            paired_bootstrap(a, {"airline": a["airline"]})
+
+
 class PrefixSlotTest(unittest.TestCase):
     def test_stage_flags_reach_the_server_command(self):
         import tempfile
