@@ -52,11 +52,16 @@ def batching_decision(check: dict | None, single: dict, concurrent: dict) -> dic
             "adopt": identical and speedup >= MIN_SPEEDUP}
 
 
+def mode_name(concurrency: int, prefix_slots: int) -> str:
+    return f"c{concurrency}" + ("-cache" if prefix_slots else "")
+
+
 class Server:
     """A smallagent.serve subprocess, used as a context manager."""
 
     def __init__(self, model: dict, device: int, port: int, name: str, window_ms: int,
-                 workdir: Path, adapter: str | None = None, load_timeout_s: int = 2700):
+                 workdir: Path, adapter: str | None = None, load_timeout_s: int = 2700,
+                 prefix_slots: int = 0):
         workdir.mkdir(parents=True, exist_ok=True)
         self.url = f"http://127.0.0.1:{port}"
         self.calls = workdir / f"calls-{name}.jsonl"
@@ -64,7 +69,8 @@ class Server:
         self.timeout = load_timeout_s
         self.cmd = [sys.executable, "-m", "smallagent.serve", "--repo", model["repo"],
                     "--rev", model["rev"], "--device", str(device), "--port", str(port),
-                    "--name", name, "--batch-window-ms", str(window_ms), "--calls", str(self.calls)]
+                    "--name", name, "--batch-window-ms", str(window_ms), "--calls", str(self.calls),
+                    "--prefix-slots", str(prefix_slots)]
         if adapter:
             self.cmd += ["--adapter", adapter]
 
@@ -123,14 +129,14 @@ def route_evidence(rows: list[dict]) -> dict:
             "mean_call_s": round(gen / len(ok), 2) if ok else None}
 
 
-def run_pilot(concurrency: int, window_ms: int) -> dict:
+def run_pilot(concurrency: int, window_ms: int, prefix_slots: int = 0) -> dict:
     from loguru import logger
 
     from smallagent.bench import ARM_MODELS, DOMAINS, SIMULATOR_MODELS, configure_routes, load_tasks, rollout
     from smallagent.cli import load_study
 
     models = load_study()["revisions"]
-    mode = f"c{concurrency}"
+    mode = mode_name(concurrency, prefix_slots)
     work = out_root() / "pilot" / mode
     if work.exists():
         raise SystemExit(f"{work} already exists; a pilot mode runs once per output root")
@@ -139,9 +145,11 @@ def run_pilot(concurrency: int, window_ms: int) -> dict:
     logger.add(str(work / "harness.log"), level="WARNING")
     first = {d: load_tasks(d)[0] for d in DOMAINS}
     episodes, wall, servers = [], 0.0, {}
-    with Server(models[SIMULATOR_MODELS[PILOT_SIMULATOR]], 1, USER_PORT, "user", window_ms, work) as user:
+    with Server(models[SIMULATOR_MODELS[PILOT_SIMULATOR]], 1, USER_PORT, "user", window_ms, work,
+                prefix_slots=prefix_slots) as user:
         for arm in PILOT_ARMS:
-            with Server(models[ARM_MODELS[arm]], 0, AGENT_PORT, f"agent-{arm}", window_ms, work) as agent:
+            with Server(models[ARM_MODELS[arm]], 0, AGENT_PORT, f"agent-{arm}", window_ms, work,
+                        prefix_slots=prefix_slots) as agent:
                 configure_routes(agent=agent.url + "/v1", user=user.url + "/v1")
                 t0 = time.perf_counter()
                 with ThreadPoolExecutor(concurrency) as pool:
@@ -163,14 +171,17 @@ def run_pilot(concurrency: int, window_ms: int) -> dict:
         servers["user"]["telecom_tool_calls"] = sum(
             1 for r in user.rows() if r.get("n_calls") and "/telecom/" in (r.get("tag") or ""))
     result = summarize_mode(episodes, wall, concurrency)
-    result.update(window_ms=window_ms, simulator=PILOT_SIMULATOR, seed=PILOT_SEED, servers=servers,
+    result.update(window_ms=window_ms, prefix_slots=prefix_slots, simulator=PILOT_SIMULATOR, seed=PILOT_SEED, servers=servers,
                   reserved_tasks={d: str(t.id) for d, t in first.items()},
                   records=[{k: v for k, v in e.items() if k != "simulation"} for e in episodes])
     path = out_root() / "pilot.json"
     pilot = json.loads(path.read_text()) if path.exists() else {}
     modes = pilot.setdefault("local_eval", {})
     modes[mode] = result
-    if "c1" in modes and concurrency > 1:
+    if "c1" in modes and prefix_slots:
+        pilot["prefix_cache_speedup"] = round(
+            modes["c1"]["wall_per_episode_s"] / result["wall_per_episode_s"], 3)
+    if "c1" in modes and concurrency > 1 and not prefix_slots:
         check_path = out_root() / "batching_check.json"
         check = json.loads(check_path.read_text()) if check_path.exists() else None
         pilot["batching"] = {**batching_decision(check, modes["c1"], result), "check": check}

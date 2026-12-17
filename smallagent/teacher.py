@@ -109,7 +109,8 @@ def make_runner(study: dict):
     return run_one
 
 
-def build_teacher(study: dict, out_dir: Path, pilot: bool, hours: float, concurrency: int, window_ms: int) -> dict:
+def build_teacher(study: dict, out_dir: Path, pilot: bool, hours: float, concurrency: int, window_ms: int,
+                  prefix_slots: int = 0) -> dict:
     """One session: start both models, collect attempts, write teacher.jsonl and counts.json."""
     from loguru import logger
 
@@ -144,14 +145,14 @@ def build_teacher(study: dict, out_dir: Path, pilot: bool, hours: float, concurr
     logs.mkdir(parents=True, exist_ok=True)
     logger.add(str(logs / "harness.log"), level="ERROR")
     run_one, before, t0 = make_runner(study), len(read_ledger(ledger)), time.monotonic()
-    with Server(models["student"], 1, USER_PORT, "user", window_ms, logs) as user, \
-            Server(models["teacher"], 0, AGENT_PORT, "agent", window_ms, logs) as agent:
+    with Server(models["student"], 1, USER_PORT, "user", window_ms, logs, prefix_slots=prefix_slots) as user, \
+            Server(models["teacher"], 0, AGENT_PORT, "agent", window_ms, logs, prefix_slots=prefix_slots) as agent:
         configure_routes(agent=agent.url + "/v1", user=user.url + "/v1")
         t1 = time.monotonic()
         attempts = collect(plan, ledger, run_one, seeds, concurrency, hours)
         run_s = time.monotonic() - t1
     new = attempts[before:]
-    teacher["sessions"].append({"pilot": pilot, "attempts": len(new), "concurrency": concurrency,
+    teacher["sessions"].append({"pilot": pilot, "attempts": len(new), "concurrency": concurrency, "prefix_slots": prefix_slots,
                                 "gpu_hours": round((time.monotonic() - t0) / 3600, 4),
                                 "parallel": round(sum(a["wall_s"] for a in new) / run_s, 3) if new else 1.0})
     teacher["streams"] = summarize_attempts(attempts, seeds)

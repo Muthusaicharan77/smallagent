@@ -182,3 +182,15 @@ class RealTokenizerTest(unittest.TestCase):
         seen = tok.decode([t for t in e["labels"] if t != -100])
         self.assertEqual(seen, '<tool_call>\n{"name": "get_order", "arguments": {"n": 2}}\n</tool_call><|im_end|>'
                                "It shipped.<|im_end|>")
+
+
+@unittest.skipUnless(_have_cuda(), "needs CUDA")
+class PrefixCacheTest(unittest.TestCase):
+    def test_cached_dialogue_reuses_prefix_and_is_faster(self):
+        from smallagent.serve import check_prefix_cache
+        r = check_prefix_cache(device=0)
+        print(r)
+        self.assertEqual(r["reused_tokens"][0], 0)
+        self.assertTrue(all(n > 4000 for n in r["reused_tokens"][1:]), r)
+        self.assertLess(r["cached_s"], r["uncached_s"])
+        self.assertTrue(r["identical"], r)

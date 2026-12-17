@@ -171,6 +171,34 @@ class ServeLogicTest(unittest.TestCase):
         self.assertFalse(fits_context(16001, 384, 16384))
 
 
+class PrefixSlotTest(unittest.TestCase):
+    def test_stage_flags_reach_the_server_command(self):
+        import tempfile
+        from pathlib import Path
+
+        from smallagent.cli import build_parser
+        from smallagent.pilot import Server, mode_name
+        self.assertEqual(mode_name(1, 0), "c1")
+        self.assertEqual(mode_name(4, 0), "c4")
+        self.assertEqual(mode_name(1, 1), "c1-cache")
+        for argv in (["pilot"], ["data", "--source", "teacher"]):
+            self.assertEqual(build_parser().parse_args(argv).prefix_slots, 0)
+            self.assertEqual(build_parser().parse_args(argv + ["--prefix-slots", "1"]).prefix_slots, 1)
+        with tempfile.TemporaryDirectory() as d:
+            cmd = Server({"repo": "r", "rev": "v"}, 0, 1, "n", 0, Path(d), prefix_slots=2).cmd
+        self.assertEqual(cmd[cmd.index("--prefix-slots") + 1], "2")
+
+    def test_longest_prefix_wins_and_last_token_is_recomputed(self):
+        from smallagent.serve import pick_slot
+        a, b = list(range(200)), list(range(100)) + [999] * 50
+        self.assertEqual(pick_slot([a, b], a + [5, 6], minimum=64), (0, 200))
+        self.assertEqual(pick_slot([a, b], b + [1], minimum=64), (1, 150))
+        self.assertEqual(pick_slot([a, b], a[:120] + [7] * 9, minimum=64), (0, 120))
+        self.assertEqual(pick_slot([a], a, minimum=64), (0, 199))  # at least one token must be run
+        self.assertEqual(pick_slot([a, b], [42] * 300, minimum=64), (None, 0))
+        self.assertEqual(pick_slot([], a, minimum=64), (None, 0))
+
+
 class EpisodeCountTest(unittest.TestCase):
     def test_counts_by_role(self):
         from smallagent.bench import count_calls

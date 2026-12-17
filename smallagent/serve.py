@@ -86,6 +86,18 @@ class Batcher:
             self._run(batch)
 
 
+def pick_slot(slots: list[list[int]], ids: list[int], minimum: int) -> tuple[int | None, int]:
+    """(slot index, reusable tokens) of the cached sequence sharing the longest prefix with ids."""
+    best, length = None, 0
+    for i, cached in enumerate(slots):
+        n, limit = 0, min(len(cached), len(ids) - 1)
+        while n < limit and cached[n] == ids[n]:
+            n += 1
+        if n > length:
+            best, length = i, n
+    return (best, length) if length >= minimum else (None, 0)
+
+
 def use_efficient_attention() -> None:
     """Keep SDPA on the memory-efficient kernel on GPUs without flash attention (T4).
 
@@ -106,13 +118,15 @@ def use_efficient_attention() -> None:
 class Generator:
     """A Qwen model in NF4 with FP16 compute and SDPA attention on one GPU."""
 
-    def __init__(self, repo: str, rev: str, device: int, adapter: str | None = None):
+    def __init__(self, repo: str, rev: str, device: int, adapter: str | None = None, prefix_slots: int = 0):
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
         use_efficient_attention()
         self.torch = torch
         self.device = device
+        self.prefix_slots = prefix_slots  # conversations whose key/value cache is kept
+        self._slots: list[tuple[list[int], object]] = []
         self.tok = AutoTokenizer.from_pretrained(repo, revision=rev)
         self.tok.padding_side = "left"
         if self.tok.pad_token_id is None:
@@ -151,10 +165,16 @@ class Generator:
             kwargs.update(do_sample=False, temperature=None, top_p=None, top_k=None)
         enc = self.tok.pad({"input_ids": [ids for ids, _ in batch]}, return_tensors="pt")
         enc = {k: v.to(self.device) for k, v in enc.items()}
+        reused, cache = 0, None
+        if self.prefix_slots and len(batch) == 1:
+            reused, cache = self._take_cache(batch[0][0])
+            kwargs["past_key_values"] = cache
         t0 = time.perf_counter()
         with torch.inference_mode():
             out = self.model.generate(**enc, **kwargs)
         gen_s = time.perf_counter() - t0
+        if cache is not None:
+            self._slots.append((out[0][:cache.get_seq_length()].tolist(), cache))
         width = enc["input_ids"].shape[1]
         results = []
         for row, (ids, p) in zip(out, batch):
@@ -168,8 +188,21 @@ class Generator:
             new = new[:min(cut, p["max_tokens"])]
             results.append({"tokens": new, "text": self.tok.decode(new, skip_special_tokens=False),
                             "prompt_tokens": len(ids), "hit_length": not hit_eos and len(new) >= p["max_tokens"],
-                            "gen_s": gen_s, "batch": len(batch)})
+                            "gen_s": gen_s, "batch": len(batch), "reused_tokens": reused})
         return results
+
+    def _take_cache(self, ids: list[int]):
+        """A cache holding the longest known prefix of ids, or an empty one; evicts the oldest slot."""
+        from transformers import DynamicCache
+
+        i, n = pick_slot([s for s, _ in self._slots], ids, minimum=64)
+        if i is not None:
+            _, cache = self._slots.pop(i)
+            cache.crop(n)
+            return n, cache
+        while len(self._slots) >= self.prefix_slots:
+            self._slots.pop(0)
+        return 0, DynamicCache()
 
     @staticmethod
     def _sampled(p: dict) -> bool:
@@ -227,7 +260,7 @@ def make_app(gen: Generator, batcher: Batcher, name: str, calls_path: str | None
                   "completion_tokens": len(out["tokens"]), "error": parsed["error"],
                   "finish": resp["choices"][0]["finish_reason"], "n_calls": len(parsed["tool_calls"]),
                   "gen_s": round(out["gen_s"], 3), "wall_s": round(time.perf_counter() - t0, 3),
-                  "batch": out["batch"], "sampling": {k: params[k] for k in ("temperature", "top_p", "seed")}})
+                  "batch": out["batch"], "reused_tokens": out.get("reused_tokens", 0), "sampling": {k: params[k] for k in ("temperature", "top_p", "seed")}})
         return resp
 
     return app
@@ -293,6 +326,32 @@ def check_batched_equals_single(device: int = 0, repo: str | None = None, rev: s
     return result
 
 
+def check_prefix_cache(device: int = 0, turns: int = 4, max_tokens: int = 64) -> dict:
+    """Greedy multi-turn dialogue with a long policy: outputs and time with and without the cache."""
+    from smallagent.cli import load_study
+
+    student = load_study()["revisions"]["student"]
+    gen = Generator(student["repo"], student["rev"], device)
+    policy = "\n".join(f"Rule {i}: a booking of type {i} can be changed until {i % 24}:00 for {i * 3} dollars."
+                       for i in range(220))
+    runs = {}
+    for slots in (0, 1):
+        gen.prefix_slots = slots
+        messages = [{"role": "system", "content": policy}]
+        texts, seconds, reused = [], 0.0, []
+        for t in range(turns):
+            messages.append({"role": "user", "content": FIXTURE_PROMPTS[t]})
+            r = gen.generate([(gen.render(messages, [FIXTURE_TOOL]), {"max_tokens": max_tokens, "temperature": 0.0})])[0]
+            texts.append(r["tokens"])
+            seconds += r["gen_s"]
+            reused.append(r["reused_tokens"])
+            messages.append({"role": "assistant", "content": parse_qwen_output(r["text"])["content"] or "One moment."})
+        runs[slots] = {"texts": texts, "s": round(seconds, 2), "reused": reused, "prompt_tokens": r["prompt_tokens"]}
+    return {"identical": runs[0]["texts"] == runs[1]["texts"], "turns_equal": [a == b for a, b in zip(
+                runs[0]["texts"], runs[1]["texts"])], "uncached_s": runs[0]["s"], "cached_s": runs[1]["s"],
+            "reused_tokens": runs[1]["reused"], "prompt_tokens_last_turn": runs[1]["prompt_tokens"]}
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(prog="smallagent.serve")
     p.add_argument("--repo", required=True)
@@ -302,11 +361,12 @@ def main(argv=None) -> None:
     p.add_argument("--name", default="local")
     p.add_argument("--adapter")
     p.add_argument("--batch-window-ms", type=int, default=0)
+    p.add_argument("--prefix-slots", type=int, default=0, help="conversations whose KV cache is kept")
     p.add_argument("--calls")
     a = p.parse_args(argv)
     import uvicorn
 
-    gen = Generator(a.repo, a.rev, a.device, a.adapter)
+    gen = Generator(a.repo, a.rev, a.device, a.adapter, a.prefix_slots)
     batcher = Batcher(gen.generate, window_ms=a.batch_window_ms)
     app = make_app(gen, batcher, a.name, a.calls)
     uvicorn.run(app, host="127.0.0.1", port=a.port, log_level="warning")

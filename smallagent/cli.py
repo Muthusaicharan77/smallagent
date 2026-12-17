@@ -88,7 +88,7 @@ def cmd_pilot(args) -> None:
     from smallagent.pilot import run_pilot
 
     window = args.batch_window_ms if args.concurrency > 1 else 0
-    result = run_pilot(args.concurrency, window)
+    result = run_pilot(args.concurrency, window, args.prefix_slots)
     print(json.dumps({k: v for k, v in result.items() if k != "records"}, indent=2))
 
 
@@ -101,7 +101,8 @@ def cmd_data(args) -> None:
         from smallagent.teacher import build_teacher
 
         window = args.batch_window_ms if args.concurrency > 1 else 0
-        build_teacher(load_study(), out_root() / "data", args.pilot, args.hours, args.concurrency, window)
+        build_teacher(load_study(), out_root() / "data", args.pilot, args.hours, args.concurrency, window,
+                      args.prefix_slots)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -120,6 +121,7 @@ def build_parser() -> argparse.ArgumentParser:
     t = sub.add_parser("pilot", help="12 timed local episodes on two GPUs")
     t.add_argument("--concurrency", type=int, default=1)
     t.add_argument("--batch-window-ms", type=int, default=50)
+    t.add_argument("--prefix-slots", type=int, default=0)
     t.set_defaults(func=cmd_pilot)
     a = sub.add_parser("data", help="build training data")
     a.add_argument("--source", choices=["toolace", "teacher"], required=True)
@@ -127,6 +129,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--hours", type=float, default=8.0, help="start no new attempt after this many hours")
     a.add_argument("--concurrency", type=int, default=1)
     a.add_argument("--batch-window-ms", type=int, default=50)
+    a.add_argument("--prefix-slots", type=int, default=0)
     a.set_defaults(func=cmd_data)
     return p
 
