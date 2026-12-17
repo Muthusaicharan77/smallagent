@@ -1,3 +1,5 @@
+{'context': 7000, 's_per_token': {'stock': 0.1026, 'grouped_attention': 0.0635, 'grouped_attention_and_buffer': 0.0646}, 'identical': True, 'speedup': 1.59}
+{'identical': True, 'turns_equal': [True, True, True, True], 'uncached_s': 35.47, 'cached_s': 20.88, 'reused_tokens': [0, 6682, 6761, 6844], 'prompt_tokens_last_turn': 6875}
 ----------------------------------------------------------------------
 Ran 79 tests in 342.303s
 
