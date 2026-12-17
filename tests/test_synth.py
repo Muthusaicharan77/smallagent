@@ -139,5 +139,44 @@ class AcceptanceTest(unittest.TestCase):
             self.assertEqual(self.judge("retail", scripted(t, "retail", confirm=text), t)[1], "no_confirmation")
 
 
+@unittest.skipUnless(HAS_TAU2, "tau2-bench is installed only on Kaggle/Colab")
+class RunnerTest(unittest.TestCase):
+    def test_saved_simulation_becomes_training_row(self):
+        import sys
+        import types
+        from unittest import mock
+
+        from smallagent import bench, synth, teacher
+        from smallagent.cli import load_study
+        from tau2.data_model.simulation import SimulationRun
+        from tests.test_data import CharTokenizer
+
+        study = load_study()
+        study["data"]["teacher_max_tokens"] = 10**6  # the stub tokenizer counts characters
+        fake = types.SimpleNamespace(AutoTokenizer=types.SimpleNamespace(from_pretrained=lambda *a, **k: CharTokenizer()))
+        real_make = synth.make_tasks
+        confirm = {"text": "Yes, please."}
+
+        def rollout(domain, task, arm, lang, seed, simulator):
+            self.assertEqual((arm, lang, simulator), ("teacher", "en", "qwen3-4b-trace-nf4"))
+            sim = SimulationRun(id="s", task_id=task.id, start_time="0", end_time="1", duration=1.0,
+                                termination_reason="user_stop", messages=scripted(task, domain, confirm=confirm["text"]))
+            return {"status": "ok", "reward": 1.0, "termination": "user_stop", "wall_s": 2.0, "agent_calls": 4,
+                    "user_calls": 3, "simulation": json.loads(json.dumps(sim.model_dump(mode="json")))}
+
+        with mock.patch.dict(sys.modules, {"transformers": fake}), mock.patch.object(bench, "rollout", rollout), \
+                mock.patch.object(synth, "make_tasks", lambda d, seed, n, split: real_make(d, seed, 2, split)):
+            run_one = teacher.make_runner(study)
+            good = run_one("retail", "train", 0, 37)
+            confirm["text"] = "How much is it?"
+            bad = run_one("airline", "holdout", 1, 41)
+        self.assertTrue(good["accepted"], good["reason"])
+        self.assertEqual((good["row"]["split"], good["row"]["checks"]["trace_seed"]), ("train", 37))
+        self.assertGreater(good["row"]["checks"]["tokens"], 0)
+        self.assertEqual((bad["accepted"], bad["reason"], bad["row"]), (False, "no_confirmation", None))
+        self.assertEqual(bad["dialogue"][1]["role"], "user")
+        json.dumps([good, bad])
+
+
 if __name__ == "__main__":
     unittest.main()

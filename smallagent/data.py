@@ -8,6 +8,7 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import math
 import re
 from collections import Counter
 
@@ -152,6 +153,8 @@ def _parse(row: dict) -> dict:
         raise Reject("inline_media")
     if any(not v.strip() for _, v in turns):
         raise Reject("empty_message")
+    if kind == "complete" and re.fullmatch(r"\[.*\)\s*\]", turns[-1][1].strip(), re.S):
+        raise Reject("followup_call_as_text")
     prose = [turns[0][1]] + ([turns[-1][1]] if kind == "complete" else [])
     if not all(_ENGLISH.search(v.casefold()) for v in prose):
         raise Reject("not_english")
@@ -229,6 +232,82 @@ def select_toolace(rows: list[dict], holdout: int = 24, train: int = 2000, encod
     for r in fit:
         r["split"] = "train"
     return held + fit, counts
+
+
+def _stream_state(attempts: list[dict], seeds) -> dict[int, tuple[bool, set]]:
+    """index -> (accepted, trace seeds already tried) for one domain and split."""
+    state: dict[int, tuple[bool, set]] = {}
+    for a in attempts:
+        ok, tried = state.get(a["index"], (False, set()))
+        state[a["index"]] = (ok or a["accepted"], tried | {a["trace_seed"]})
+    return state
+
+
+def next_attempt(attempts: list[dict], plan: dict, seeds, running=frozenset()) -> tuple | None:
+    """Next (domain, split, index, trace seed): least-served stream first, one attempt per task at a time.
+
+    A stream ends when accepted plus running tasks reach its target or its candidate ceiling is used.
+    """
+    best = None
+    for domain, splits in plan.items():
+        for split, limit in splits.items():
+            mine = [a for a in attempts if (a["domain"], a["split"]) == (domain, split)]
+            busy = {i for d, s, i in running if (d, s) == (domain, split)}
+            state = _stream_state(mine, seeds)
+            accepted = sum(ok for ok, _ in state.values())
+            if limit["target"] is not None and accepted + len(busy) >= limit["target"]:
+                continue
+            for i in range(limit["ceiling"]):
+                ok, tried = state.get(i, (False, set()))
+                left = [s for s in seeds if s not in tried]
+                if i in busy or ok or not left:
+                    continue
+                served = len(mine) + len(busy)
+                if best is None or served < best[0]:
+                    best = (served, (domain, split, i, left[0]))
+                break
+    return best[1] if best else None
+
+
+def summarize_attempts(attempts: list[dict], seeds) -> dict:
+    """Per domain and split: attempts, finished candidates, acceptances, yield, reasons and time."""
+    out: dict = {}
+    for domain, split in dict.fromkeys((a["domain"], a["split"]) for a in attempts):
+        mine = [a for a in attempts if (a["domain"], a["split"]) == (domain, split)]
+        done = {i for i, (ok, tried) in _stream_state(mine, seeds).items() if ok or tried >= set(seeds)}
+        accepted = sum(a["accepted"] for a in mine)
+        wall = sum(a["wall_s"] for a in mine if a["index"] in done)
+        out.setdefault(domain, {})[split] = {
+            "attempts": len(mine), "finished": len(done), "accepted": accepted,
+            "yield": round(accepted / len(done), 4) if done else None,
+            "wall_s_per_candidate": round(wall / len(done), 2) if done else None,
+            "reasons": dict(Counter(a["reason"] for a in mine if not a["accepted"]).most_common())}
+    return out
+
+
+def size_plan(pilot: dict, spent_hours: float, budget_hours: float, parallel: float = 1.0, target: int = 90,
+              minimum: int = 70, holdout: int = 8, floor: float = 0.40) -> dict:
+    """Candidate ceilings per domain from the pilot, projected GPU-hours and reasons to stop.
+
+    parallel is the measured episode-time divided by session time (1 for single-stream).
+    """
+    plan, stop, rest = {}, [], 0.0
+    for domain, s in pilot.items():
+        t, h = s["train"], s["holdout"]
+        y = t["yield"]
+        if y < floor:
+            stop.append(f"{domain}: training yield {y:.2f} is below {floor:.2f}")
+            continue
+        pooled = (t["accepted"] + h["accepted"]) / (t["finished"] + h["finished"])
+        plan[domain] = {"train": {"target": target, "ceiling": min(180, max(100, math.ceil(target / y - 1e-9)))},
+                        "holdout": {"target": holdout, "ceiling": min(40, max(20, math.ceil(holdout / pooled - 1e-9)))}}
+        need = math.ceil(max(0, minimum - t["accepted"]) / y - 1e-9)
+        need_h = math.ceil(max(0, holdout - h["accepted"]) / pooled - 1e-9)
+        rest += (need * t["wall_s_per_candidate"] + need_h * h["wall_s_per_candidate"]) / parallel / 3600
+    projected = spent_hours + rest * 1.2
+    if projected > budget_hours:
+        stop.append(f"projected {projected:.1f} GPU-hours to the minimum exceeds the budget of {budget_hours}")
+    return {"plan": plan, "projected_hours_minimum": round(projected, 4), "stop": stop}
 
 
 def write_jsonl(path, rows: list[dict]) -> None:

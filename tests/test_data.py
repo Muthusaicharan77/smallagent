@@ -54,6 +54,7 @@ class ToolAceTest(unittest.TestCase):
             "truncated_result": row(result='[{"name": "Market Trends API", "results": {"up"'),
             "media": row(result=json.dumps([{"name": "Market Trends API", "results": "data:image/png;base64,AAAA"}])),
             "not_english": row(user="Muestra las tendencias"),
+            "followup_call_as_text": row(answer='[Market Trends API(kind="the")]'),
             "name_collision": row(tools=TOOLS + [{**TOOLS[0], "name": "Market-Trends API"}]),
         }
         for label, r in bad.items():
@@ -162,6 +163,95 @@ class EncodeTest(unittest.TestCase):
                        {"input_ids": [7], "attention_mask": [1], "labels": [7]}], pad_id=0)
         self.assertEqual(b, {"input_ids": [[5, 6], [7, 0]], "attention_mask": [[1, 1], [1, 0]],
                              "labels": [[-100, 6], [7, -100]]})
+
+
+def attempt(domain, split, i, seed, ok, wall=60.0, reason="reward"):
+    return {"task_id": f"synth-{domain}-{split}-0-{i:03d}", "domain": domain, "split": split, "index": i,
+            "trace_seed": seed, "accepted": ok, "reason": None if ok else reason, "wall_s": wall}
+
+
+class TeacherLedgerTest(unittest.TestCase):
+    SEEDS = (37, 41)
+
+    def plan(self, target=None, ceiling=2):
+        return {d: {s: {"target": target, "ceiling": ceiling} for s in ("train", "holdout")} for d in ("a", "b")}
+
+    def test_round_robin_and_second_seed_only_after_rejection(self):
+        from smallagent.data import next_attempt
+        done, order = [], []
+        while (n := next_attempt(done, self.plan(ceiling=1), self.SEEDS)):
+            order.append(n)
+            done.append(attempt(*n, ok=n[0] == "a"))
+        self.assertEqual(order[:4], [("a", "train", 0, 37), ("a", "holdout", 0, 37), ("b", "train", 0, 37),
+                                     ("b", "holdout", 0, 37)])
+        self.assertEqual(sorted(order[4:]), [("b", "holdout", 0, 41), ("b", "train", 0, 41)])
+
+    def test_stops_at_target_and_skips_running(self):
+        from smallagent.data import next_attempt
+        plan = {"a": {"train": {"target": 1, "ceiling": 5}}}
+        self.assertIsNone(next_attempt([attempt("a", "train", 0, 37, True)], plan, self.SEEDS))
+        plan["a"]["train"]["target"] = 3
+        self.assertEqual(next_attempt([], plan, self.SEEDS, running={("a", "train", 0)}), ("a", "train", 1, 37))
+        self.assertIsNone(next_attempt([attempt("a", "train", 0, 37, True)], plan, self.SEEDS,
+                                       running={("a", "train", 1), ("a", "train", 2)}))
+
+    def test_summary(self):
+        from smallagent.data import summarize_attempts
+        s = summarize_attempts([attempt("a", "train", 0, 37, False), attempt("a", "train", 0, 41, True),
+                                attempt("a", "train", 1, 37, True), attempt("a", "train", 2, 37, False)], self.SEEDS)
+        t = s["a"]["train"]
+        self.assertEqual((t["attempts"], t["finished"], t["accepted"], t["reasons"]), (4, 2, 2, {"reward": 2}))
+        self.assertEqual((t["yield"], t["wall_s_per_candidate"]), (1.0, 90.0))
+
+    def test_sizing(self):
+        from smallagent.data import size_plan
+        def summary(y, wall):
+            n = round(30 * y)
+            return {"a": {"train": {"finished": 30, "accepted": n, "yield": y, "wall_s_per_candidate": wall},
+                          "holdout": {"finished": 10, "accepted": 5, "yield": 0.5, "wall_s_per_candidate": wall}}}
+        r = size_plan(summary(0.6, 120.0), spent_hours=2.0, budget_hours=20.0, parallel=1.0)
+        self.assertEqual(r["plan"]["a"], {"train": {"target": 90, "ceiling": 150}, "holdout": {"target": 8, "ceiling": 20}})
+        # to the minimum: (70-18)/0.6 = 87 train, (8-5)/pooled 0.575 = 6 holdout
+        self.assertAlmostEqual(r["projected_hours_minimum"], 2.0 + 93 * 120 * 1.2 / 3600, places=3)
+        self.assertEqual(r["stop"], [])
+        self.assertIn("yield", r["stop"][0] if (r := size_plan(summary(0.3, 60.0), 1, 20, 1.0))["stop"] else "")
+        self.assertIn("budget", size_plan(summary(0.5, 2000.0), 1, 20, 1.0)["stop"][0])
+
+
+class CollectTest(unittest.TestCase):
+    PLAN = {"a": {"train": {"target": None, "ceiling": 3}}}
+
+    def run_collect(self, path, **kw):
+        from smallagent.teacher import collect
+        calls = []
+
+        def run_one(domain, split, index, seed):
+            calls.append((index, seed))
+            ok = index != 1
+            return {"accepted": ok, "reason": None if ok else "reward", "wall_s": 1.0, "row": {"id": index} if ok else None}
+
+        collect(self.PLAN, path, run_one, seeds=(37, 41), **kw)
+        return calls
+
+    def test_collect_records_and_resumes(self):
+        import tempfile
+        from pathlib import Path
+        from smallagent.teacher import read_ledger
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "ledger.jsonl"
+            self.assertEqual(sorted(self.run_collect(path, concurrency=2)), [(0, 37), (1, 37), (1, 41), (2, 37)])
+            self.assertEqual(self.run_collect(path), [])
+            lines = path.read_text().splitlines()
+            path.write_text("\n".join(lines[:-1]) + "\n" + lines[-1][:20])  # killed while writing
+            self.assertEqual(len(read_ledger(path)), 3)
+            self.assertEqual(len(self.run_collect(path)), 1)
+            self.assertEqual(len(read_ledger(path)), 4)
+
+    def test_deadline_starts_nothing_new(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.run_collect(Path(d) / "l.jsonl", hours=0.0), [])
 
 
 if __name__ == "__main__":
