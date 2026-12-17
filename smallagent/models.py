@@ -64,3 +64,33 @@ def to_template_messages(messages: list[dict]) -> list[dict]:
             m["content"] = ""
         out.append(m)
     return out
+
+
+def fits_context(prompt_tokens: int, max_new_tokens: int, cap: int) -> bool:
+    """True if prompt plus the generation budget stays within the inference token cap."""
+    return prompt_tokens + max_new_tokens <= cap
+
+
+def chat_response(model: str, parsed: dict, prompt_tokens: int, completion_tokens: int,
+                  hit_length: bool, raw_text: str | None = None, extra: dict | None = None) -> dict:
+    """OpenAI chat.completion body for one parsed Qwen output.
+
+    A rejected call batch (error set) is answered as plain text with HTTP 200, so the client
+    never retries it and no tool runs; the error is reported in the "smallagent" field.
+    """
+    calls = parsed["tool_calls"] or None
+    content = parsed["content"]
+    if not calls and not content:
+        content = (raw_text or "").strip() or "..."
+    finish = "length" if hit_length else ("tool_calls" if calls else "stop")
+    return {
+        "id": f"chatcmpl-{uuid.uuid4().hex[:24]}",
+        "object": "chat.completion",
+        "created": 0,
+        "model": model,
+        "choices": [{"index": 0, "finish_reason": finish,
+                     "message": {"role": "assistant", "content": content, "tool_calls": calls}}],
+        "usage": {"prompt_tokens": prompt_tokens, "completion_tokens": completion_tokens,
+                  "total_tokens": prompt_tokens + completion_tokens},
+        "smallagent": {"error": parsed["error"], **(extra or {})},
+    }

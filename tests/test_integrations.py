@@ -22,3 +22,107 @@ class TaskLoadingTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+@unittest.skipUnless(HAS_TAU2, "tau2-bench is installed only on Kaggle/Colab")
+class GermanUserTest(unittest.TestCase):
+    def test_german_instruction_appended_exactly(self):
+        from smallagent.bench import german_user_class, load_tasks
+        from smallagent.cli import load_study
+        cls = german_user_class()
+        task = load_tasks("airline")[0]
+        de = cls(tools=None, instructions=str(task.user_scenario), llm="x", llm_args={})
+        from tau2.user.user_simulator import UserSimulator
+        en = UserSimulator(tools=None, instructions=str(task.user_scenario), llm="x", llm_args={})
+        self.assertEqual(de.system_prompt, en.system_prompt + "\n\n" + load_study()["german_instruction"])
+        from tau2.registry import registry
+        self.assertIs(registry.get_user_constructor("smallagent_de"), cls)
+
+
+def _have_cuda():
+    try:
+        import torch
+        return torch.cuda.is_available()
+    except ImportError:
+        return False
+
+
+@unittest.skipUnless(_have_cuda(), "needs CUDA")
+class BatchingTest(unittest.TestCase):
+    def test_batched_equals_single(self):
+        from smallagent.serve import check_batched_equals_single
+        r = check_batched_equals_single(device=0)
+        self.assertTrue(r["identical"], r)
+
+
+class _FakeGen:
+    """Stands in for a Qwen model: the agent calls one tool, then answers; the user stops."""
+
+    def __init__(self):
+        self.texts = []
+
+    def render(self, messages, tools):
+        system = messages[0]["content"] if messages and messages[0]["role"] == "system" else ""
+        if "<scenario>" in system:
+            done = any("found your profile" in (m.get("content") or "") for m in messages)
+            text = "Thanks, that is all. ###STOP###" if done else "Hi, I am Mia Li. Please check my profile."
+        elif not any(m["role"] == "tool" for m in messages):
+            text = ('Let me look.<tool_call>\n{"name": "get_user_details", '
+                    '"arguments": {"user_id": "mia_li_3668"}}\n</tool_call>')
+        else:
+            text = "I found your profile."
+        self.texts.append(text)
+        return [len(self.texts) - 1]
+
+    def generate(self, batch):
+        return [{"tokens": [1, 2, 3], "text": self.texts[ids[0]], "prompt_tokens": 7,
+                 "hit_length": False, "gen_s": 0.0, "batch": len(batch)} for ids, _ in batch]
+
+    def stats(self):
+        return {}
+
+
+@unittest.skipUnless(HAS_TAU2, "tau2-bench is installed only on Kaggle/Colab")
+class RolloutFakeServerTest(unittest.TestCase):
+    def test_rollout_through_loopback_route(self):
+        import json
+        import socket
+        import tempfile
+        import threading
+        import time
+
+        import uvicorn
+
+        from smallagent import bench
+        from smallagent.serve import Batcher, make_app
+
+        with socket.socket() as s:
+            s.bind(("127.0.0.1", 0))
+            port = s.getsockname()[1]
+        calls = tempfile.mktemp(suffix=".jsonl")
+        gen = _FakeGen()
+        app = make_app(gen, Batcher(gen.generate), "fake", calls)
+        server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
+        threading.Thread(target=server.run, daemon=True).start()
+        while not server.started:
+            time.sleep(0.05)
+        try:
+            base = f"http://127.0.0.1:{port}/v1"
+            bench.configure_routes(agent=base, user=base)
+            task = bench.load_tasks("airline")[0]
+            for lang in ("en", "de"):
+                ep = bench.rollout("airline", task, "base", lang, 17, "qwen3-14b-nf4")
+                self.assertEqual(ep["status"], "ok", ep.get("error"))
+                self.assertEqual(ep["termination"], "user_stop")
+                self.assertGreaterEqual(ep["agent_calls"], 2)
+                self.assertGreaterEqual(ep["user_calls"], 1)
+                tool_msgs = [m for m in ep["simulation"]["messages"] if m["role"] == "tool"]
+                self.assertEqual(len(tool_msgs), 1)
+                self.assertNotIn("error", (tool_msgs[0]["content"] or "").lower()[:20])
+            rows = [json.loads(l) for l in open(calls)]
+            self.assertTrue(all(r["tag"] for r in rows), "tag did not reach the server")
+            self.assertEqual({r["role"] for r in rows}, {"agent", "user"})
+            self.assertTrue(all(r["sampling"]["temperature"] == 0.6 for r in rows if r["role"] == "user"))
+            self.assertTrue(all(r["sampling"]["seed"] == 17 for r in rows if r["role"] == "user"))
+        finally:
+            server.should_exit = True

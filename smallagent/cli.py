@@ -75,6 +75,23 @@ def cmd_selftest(args) -> None:
         raise SystemExit(1)
 
 
+def cmd_batchcheck(args) -> None:
+    """Greedy outputs batched vs single on this GPU; a mismatch is a result, not a failure."""
+    from smallagent.serve import check_batched_equals_single
+
+    result = check_batched_equals_single(device=0)
+    write_json(out_root() / "batching_check.json", result)
+    print(json.dumps(result, indent=2))
+
+
+def cmd_pilot(args) -> None:
+    from smallagent.pilot import run_pilot
+
+    window = args.batch_window_ms if args.concurrency > 1 else 0
+    result = run_pilot(args.concurrency, window)
+    print(json.dumps({k: v for k, v in result.items() if k != "records"}, indent=2))
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="smallagent")
     sub = p.add_subparsers(dest="stage", required=True)
@@ -87,6 +104,11 @@ def build_parser() -> argparse.ArgumentParser:
     d.add_argument("--compile-locks", action="store_true")
     d.set_defaults(func=cmd_doctor)
     sub.add_parser("selftest", help="run the unittest suite").set_defaults(func=cmd_selftest)
+    sub.add_parser("batchcheck", help="greedy batched vs single outputs").set_defaults(func=cmd_batchcheck)
+    t = sub.add_parser("pilot", help="12 timed local episodes on two GPUs")
+    t.add_argument("--concurrency", type=int, default=1)
+    t.add_argument("--batch-window-ms", type=int, default=50)
+    t.set_defaults(func=cmd_pilot)
     return p
 
 

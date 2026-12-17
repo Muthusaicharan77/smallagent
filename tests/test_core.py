@@ -108,3 +108,113 @@ class QuotaTest(unittest.TestCase):
         self.assertEqual((q["sim_requests"], q["agent_requests"]), (5400, 900))
         self.assertEqual(q["days_hosted_sim"], 76)
         self.assertEqual(q["days_local_sim"], 11)
+
+
+class ServeLogicTest(unittest.TestCase):
+    def test_batcher_groups_within_window(self):
+        import threading
+        from smallagent.serve import Batcher
+        seen = []
+        def fake_generate(batch):
+            seen.append(len(batch))
+            return [f"out-{ids[0]}" for ids, _ in batch]
+        b = Batcher(fake_generate, window_ms=200)
+        results = {}
+        def client(i):
+            results[i] = b.submit([i], {"temperature": 0.0})
+        threads = [threading.Thread(target=client, args=(i,)) for i in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        b.close()
+        self.assertEqual(results, {i: f"out-{i}" for i in range(4)})
+        self.assertEqual(seen, [4])
+
+    def test_batcher_runs_sampled_requests_alone(self):
+        import threading
+        from smallagent.serve import Batcher
+        seen = []
+        def fake_generate(batch):
+            seen.append(len(batch))
+            return ["x" for _ in batch]
+        b = Batcher(fake_generate, window_ms=200)
+        threads = [threading.Thread(target=b.submit, args=([i], {"temperature": 0.6, "seed": i})) for i in range(3)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        b.close()
+        self.assertEqual(seen, [1, 1, 1])
+
+    def test_chat_response_shape(self):
+        from smallagent.models import chat_response, parse_qwen_output
+        parsed = parse_qwen_output('<tool_call>\n{"name": "f", "arguments": {"a": 1}}\n</tool_call>')
+        r = chat_response("base", parsed, prompt_tokens=10, completion_tokens=5, hit_length=False)
+        choice = r["choices"][0]
+        self.assertEqual(choice["finish_reason"], "tool_calls")
+        self.assertEqual(choice["message"]["tool_calls"][0]["function"]["arguments"], '{"a": 1}')
+        self.assertEqual(r["usage"], {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15})
+
+    def test_bad_arguments_answer_is_text_not_retry(self):
+        from smallagent.models import chat_response, parse_qwen_output
+        raw = 'Let me check.<tool_call>\n{"name": "f", "arguments": {"a": }\n</tool_call>'
+        r = chat_response("base", parse_qwen_output(raw), 10, 5, False, raw_text=raw)
+        msg = r["choices"][0]["message"]
+        self.assertIsNone(msg["tool_calls"])
+        self.assertEqual(msg["content"], "Let me check.")
+        self.assertEqual(r["smallagent"]["error"], "bad_arguments")
+
+    def test_context_cap(self):
+        from smallagent.models import fits_context
+        self.assertTrue(fits_context(16000, 384, 16384))
+        self.assertFalse(fits_context(16001, 384, 16384))
+
+
+class EpisodeCountTest(unittest.TestCase):
+    def test_counts_by_role(self):
+        from smallagent.bench import count_calls
+        msgs = [
+            {"role": "assistant", "content": "Hi! How can I help you today?", "usage": None},
+            {"role": "user", "content": "x", "usage": {"prompt_tokens": 100, "completion_tokens": 10}},
+            {"role": "assistant", "tool_calls": [{"id": "1"}], "usage": {"prompt_tokens": 200, "completion_tokens": 20}},
+            {"role": "tool", "content": "{}"},
+            {"role": "assistant", "content": "done", "usage": {"prompt_tokens": 300, "completion_tokens": 30}},
+            {"role": "user", "tool_calls": [{"id": "2"}], "usage": {"prompt_tokens": 50, "completion_tokens": 5}},
+        ]
+        c = count_calls(msgs)
+        self.assertEqual((c["agent_calls"], c["user_calls"]), (2, 2))
+        self.assertEqual(c["usage"]["agent"], {"prompt_tokens": 500, "completion_tokens": 50})
+        self.assertEqual(c["usage"]["user"], {"prompt_tokens": 150, "completion_tokens": 15})
+
+    def test_protocol_hash_depends_on_simulator_and_lang(self):
+        from smallagent.bench import protocol_hash
+        from smallagent.cli import load_study
+        s = load_study()
+        a = protocol_hash(s, "qwen3-14b-nf4", "en")
+        self.assertEqual(a, protocol_hash(s, "qwen3-14b-nf4", "en"))
+        self.assertNotEqual(a, protocol_hash(s, "qwen3-14b-nf4", "de"))
+        self.assertNotEqual(a, protocol_hash(s, "gemini-3-flash-preview", "en"))
+
+
+class PilotLogicTest(unittest.TestCase):
+    def _ep(self, arm, wall, status="ok"):
+        return {"arm": arm, "status": status, "wall_s": wall, "agent_calls": 4, "user_calls": 3,
+                "usage": {"agent": {"prompt_tokens": 10, "completion_tokens": 2},
+                          "user": {"prompt_tokens": 5, "completion_tokens": 1}}}
+
+    def test_summarize_mode(self):
+        from smallagent.pilot import summarize_mode
+        eps = [self._ep("base", 10.0), self._ep("base", 30.0), self._ep("teacher", 50.0, "error")]
+        s = summarize_mode(eps, wall_total_s=60.0, concurrency=1)
+        self.assertEqual((s["episodes"], s["completed"], s["errors"]), (3, 2, 1))
+        self.assertEqual(s["slowest_episode_s"], {"base": 30.0, "teacher": 50.0})
+        self.assertEqual(s["wall_per_episode_s"], 20.0)
+
+    def test_batching_needs_identical_and_1_5x(self):
+        from smallagent.pilot import batching_decision
+        c1 = {"wall_per_episode_s": 300.0}
+        self.assertTrue(batching_decision({"identical": True}, c1, {"wall_per_episode_s": 200.0})["adopt"])
+        self.assertFalse(batching_decision({"identical": True}, c1, {"wall_per_episode_s": 201.0})["adopt"])
+        self.assertFalse(batching_decision({"identical": False}, c1, {"wall_per_episode_s": 100.0})["adopt"])
+        self.assertFalse(batching_decision(None, c1, {"wall_per_episode_s": 100.0})["adopt"])
