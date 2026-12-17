@@ -1,0 +1,399 @@
+{
+  "local_eval": {
+    "c1-cache": {
+      "completed": 12,
+      "concurrency": 1,
+      "episodes": 12,
+      "errors": 0,
+      "prefix_slots": 1,
+      "records": [
+        {
+          "agent_calls": 25,
+          "arm": "base",
+          "domain": "airline",
+          "lang": "en",
+          "protocol_hash": "63debab317bd5c62c08af7e0ce824c7ec37b81644009d1caf833c86df19ac41f",
+          "reward": 0.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "base/en/airline/0/17/dc845422",
+          "task_id": "0",
+          "task_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "termination": "max_steps",
+          "usage": {
+            "agent": {
+              "completion_tokens": 1451,
+              "prompt_tokens": 174715
+            },
+            "user": {
+              "completion_tokens": 757,
+              "prompt_tokens": 39713
+            }
+          },
+          "user_calls": 22,
+          "wall_s": 199.891
+        },
+        {
+          "agent_calls": 6,
+          "arm": "base",
+          "domain": "airline",
+          "lang": "de",
+          "protocol_hash": "385f3f4b9fc8939476da51c7abe7b4d96628553e82686aef8757e02fbaa0d5d9",
+          "reward": 1.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "base/de/airline/0/17/41a42653",
+          "task_id": "0",
+          "task_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "termination": "user_stop",
+          "usage": {
+            "agent": {
+              "completion_tokens": 678,
+              "prompt_tokens": 32702
+            },
+            "user": {
+              "completion_tokens": 167,
+              "prompt_tokens": 4252
+            }
+          },
+          "user_calls": 5,
+          "wall_s": 69.118
+        },
+        {
+          "agent_calls": 25,
+          "arm": "base",
+          "domain": "retail",
+          "lang": "en",
+          "protocol_hash": "63debab317bd5c62c08af7e0ce824c7ec37b81644009d1caf833c86df19ac41f",
+          "reward": 0.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "base/en/retail/0/17/210a97ab",
+          "task_id": "0",
+          "task_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "termination": "max_steps",
+          "usage": {
+            "agent": {
+              "completion_tokens": 1760,
+              "prompt_tokens": 227437
+            },
+            "user": {
+              "completion_tokens": 523,
+              "prompt_tokens": 35451
+            }
+          },
+          "user_calls": 20,
+          "wall_s": 195.171
+        },
+        {
+          "agent_calls": 10,
+          "arm": "base",
+          "domain": "retail",
+          "lang": "de",
+          "protocol_hash": "385f3f4b9fc8939476da51c7abe7b4d96628553e82686aef8757e02fbaa0d5d9",
+          "reward": 1.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "base/de/retail/0/17/16fc7a6f",
+          "task_id": "0",
+          "task_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "termination": "user_stop",
+          "usage": {
+            "agent": {
+              "completion_tokens": 1596,
+              "prompt_tokens": 69997
+            },
+            "user": {
+              "completion_tokens": 540,
+              "prompt_tokens": 7446
+            }
+          },
+          "user_calls": 6,
+          "wall_s": 171.881
+        },
+        {
+          "agent_calls": 24,
+          "arm": "base",
+          "domain": "telecom",
+          "lang": "en",
+          "protocol_hash": "63debab317bd5c62c08af7e0ce824c7ec37b81644009d1caf833c86df19ac41f",
+          "reward": 0.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "base/en/telecom/[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]/17/c8bbc52f",
+          "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+          "task_sha256": "571c52b01d6ba6b6f62dc969344ed265c5dc4236a1c92ee8e5a7c85f9455bf5d",
+          "termination": "max_steps",
+          "usage": {
+            "agent": {
+              "completion_tokens": 3262,
+              "prompt_tokens": 228947
+            },
+            "user": {
+              "completion_tokens": 1536,
+              "prompt_tokens": 139791
+            }
+          },
+          "user_calls": 23,
+          "wall_s": 431.22
+        },
+        {
+          "agent_calls": 7,
+          "arm": "base",
+          "domain": "telecom",
+          "lang": "de",
+          "protocol_hash": "385f3f4b9fc8939476da51c7abe7b4d96628553e82686aef8757e02fbaa0d5d9",
+          "reward": 0.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "base/de/telecom/[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]/17/3021e10a",
+          "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+          "task_sha256": "571c52b01d6ba6b6f62dc969344ed265c5dc4236a1c92ee8e5a7c85f9455bf5d",
+          "termination": "max_steps",
+          "usage": {
+            "agent": {
+              "completion_tokens": 1014,
+              "prompt_tokens": 53435
+            },
+            "user": {
+              "completion_tokens": 479,
+              "prompt_tokens": 110382
+            }
+          },
+          "user_calls": 23,
+          "wall_s": 141.718
+        },
+        {
+          "agent_calls": 4,
+          "arm": "teacher",
+          "domain": "airline",
+          "lang": "en",
+          "protocol_hash": "63debab317bd5c62c08af7e0ce824c7ec37b81644009d1caf833c86df19ac41f",
+          "reward": 0.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "teacher/en/airline/0/17/f9bd7c74",
+          "task_id": "0",
+          "task_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "termination": "user_stop",
+          "usage": {
+            "agent": {
+              "completion_tokens": 141,
+              "prompt_tokens": 21076
+            },
+            "user": {
+              "completion_tokens": 75,
+              "prompt_tokens": 1577
+            }
+          },
+          "user_calls": 3,
+          "wall_s": 39.663
+        },
+        {
+          "agent_calls": 6,
+          "arm": "teacher",
+          "domain": "airline",
+          "lang": "de",
+          "protocol_hash": "385f3f4b9fc8939476da51c7abe7b4d96628553e82686aef8757e02fbaa0d5d9",
+          "reward": 0.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "teacher/de/airline/0/17/59a35e91",
+          "task_id": "0",
+          "task_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "termination": "user_stop",
+          "usage": {
+            "agent": {
+              "completion_tokens": 211,
+              "prompt_tokens": 32930
+            },
+            "user": {
+              "completion_tokens": 148,
+              "prompt_tokens": 2464
+            }
+          },
+          "user_calls": 4,
+          "wall_s": 44.342
+        },
+        {
+          "agent_calls": 16,
+          "arm": "teacher",
+          "domain": "retail",
+          "lang": "en",
+          "protocol_hash": "63debab317bd5c62c08af7e0ce824c7ec37b81644009d1caf833c86df19ac41f",
+          "reward": 0.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "teacher/en/retail/0/17/c85f7286",
+          "task_id": "0",
+          "task_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "termination": "user_stop",
+          "usage": {
+            "agent": {
+              "completion_tokens": 1242,
+              "prompt_tokens": 147382
+            },
+            "user": {
+              "completion_tokens": 471,
+              "prompt_tokens": 9165
+            }
+          },
+          "user_calls": 8,
+          "wall_s": 232.707
+        },
+        {
+          "agent_calls": 12,
+          "arm": "teacher",
+          "domain": "retail",
+          "lang": "de",
+          "protocol_hash": "385f3f4b9fc8939476da51c7abe7b4d96628553e82686aef8757e02fbaa0d5d9",
+          "reward": 1.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "teacher/de/retail/0/17/22366c93",
+          "task_id": "0",
+          "task_sha256": "5feceb66ffc86f38d952786c6d696c79c2dbc239dd4e91b46729d73a27fb57e9",
+          "termination": "user_stop",
+          "usage": {
+            "agent": {
+              "completion_tokens": 857,
+              "prompt_tokens": 90337
+            },
+            "user": {
+              "completion_tokens": 306,
+              "prompt_tokens": 4278
+            }
+          },
+          "user_calls": 5,
+          "wall_s": 149.197
+        },
+        {
+          "agent_calls": 20,
+          "arm": "teacher",
+          "domain": "telecom",
+          "lang": "en",
+          "protocol_hash": "63debab317bd5c62c08af7e0ce824c7ec37b81644009d1caf833c86df19ac41f",
+          "reward": 0.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "teacher/en/telecom/[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]/17/02356ee5",
+          "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+          "task_sha256": "571c52b01d6ba6b6f62dc969344ed265c5dc4236a1c92ee8e5a7c85f9455bf5d",
+          "termination": "max_steps",
+          "usage": {
+            "agent": {
+              "completion_tokens": 971,
+              "prompt_tokens": 163484
+            },
+            "user": {
+              "completion_tokens": 347,
+              "prompt_tokens": 51844
+            }
+          },
+          "user_calls": 12,
+          "wall_s": 190.908
+        },
+        {
+          "agent_calls": 9,
+          "arm": "teacher",
+          "domain": "telecom",
+          "lang": "de",
+          "protocol_hash": "385f3f4b9fc8939476da51c7abe7b4d96628553e82686aef8757e02fbaa0d5d9",
+          "reward": 0.0,
+          "seed": 17,
+          "simulator": "qwen3-14b-nf4",
+          "status": "ok",
+          "tag": "teacher/de/telecom/[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]/17/49fcdea4",
+          "task_id": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]",
+          "task_sha256": "571c52b01d6ba6b6f62dc969344ed265c5dc4236a1c92ee8e5a7c85f9455bf5d",
+          "termination": "user_stop",
+          "usage": {
+            "agent": {
+              "completion_tokens": 186,
+              "prompt_tokens": 66172
+            },
+            "user": {
+              "completion_tokens": 36,
+              "prompt_tokens": 7607
+            }
+          },
+          "user_calls": 2,
+          "wall_s": 36.0
+        }
+      ],
+      "reserved_tasks": {
+        "airline": "0",
+        "retail": "0",
+        "telecom": "[mms_issue]airplane_mode_on|bad_network_preference|bad_wifi_calling|break_apn_mms_setting|break_app_both_permissions|data_mode_off|data_usage_exceeded|unseat_sim_card|user_abroad_roaming_disabled_off[PERSONA:Hard]"
+      },
+      "seed": 17,
+      "servers": {
+        "agent-base": {
+          "bad_arguments": 0,
+          "context_cap": 0,
+          "device": 0,
+          "length_capped": 3,
+          "load_s": 27.0,
+          "max_batch": 1,
+          "mean_call_s": 7.43,
+          "parsed": 97,
+          "peak_vram_bytes": 5023416832,
+          "requests": 97,
+          "reserved_vram_bytes": 5330960384,
+          "rss_bytes": 1685217280,
+          "with_tool_calls": 19
+        },
+        "agent-teacher": {
+          "bad_arguments": 0,
+          "context_cap": 0,
+          "device": 0,
+          "length_capped": 0,
+          "load_s": 135.0,
+          "max_batch": 1,
+          "mean_call_s": 7.9,
+          "parsed": 67,
+          "peak_vram_bytes": 13594374656,
+          "requests": 67,
+          "reserved_vram_bytes": 14153678848,
+          "rss_bytes": 1681403904,
+          "with_tool_calls": 43
+        },
+        "user": {
+          "bad_arguments": 0,
+          "context_cap": 0,
+          "device": 1,
+          "length_capped": 0,
+          "load_s": 285.1,
+          "max_batch": 1,
+          "mean_call_s": 4.78,
+          "parsed": 133,
+          "peak_vram_bytes": 12490272768,
+          "requests": 133,
+          "reserved_vram_bytes": 12725518336,
+          "rss_bytes": 2085920768,
+          "telecom_tool_calls": 24,
+          "with_tool_calls": 24
+        }
+      },
+      "simulator": "qwen3-14b-nf4",
+      "slowest_episode_s": {
+        "base": 431.22,
+        "teacher": 232.707
+      },
+      "wall_per_episode_s": 158.49,
+      "wall_total_s": 1901.9,
+      "window_ms": 0
+    }
+  }
+}
