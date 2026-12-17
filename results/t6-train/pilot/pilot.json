@@ -1,0 +1,21 @@
+{
+  "qlora": {
+    "resume": {
+      "max_loss_difference": 0.0017850399017333984,
+      "ok": false,
+      "same_steps_rows_lr": true
+    },
+    "teacher": {
+      "final_loss": 12.039170265197754,
+      "fits_14_gib": true,
+      "labelled_share": 0.1,
+      "median_s": 222.8565,
+      "p90_s": 223.251,
+      "peak_vram_bytes": 8060453888,
+      "skipped_steps": 0,
+      "steps": 12,
+      "tokens": 10240,
+      "wall_s": 2650.5
+    }
+  }
+}
