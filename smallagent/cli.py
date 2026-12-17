@@ -171,7 +171,7 @@ def build_parser() -> argparse.ArgumentParser:
     f = sub.add_parser("train", help="fit one adapter on one GPU")
     f.add_argument("--arm", choices=["teacher-only", "mixed"])
     f.add_argument("--epochs", type=int)
-    f.add_argument("--pilot", action="store_true", help="time and memory at both token caps, and a resume check")
+    f.add_argument("--pilot", action="store_true", help="time and memory at the token cap, and a resume check")
     f.add_argument("--resume", action="store_true")
     f.add_argument("--hours", type=float, default=8.5, help="save a checkpoint and pause after this many hours")
     f.set_defaults(func=cmd_train)

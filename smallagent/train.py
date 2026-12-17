@@ -332,7 +332,7 @@ def fit(study: dict, arm: str, epochs: int, out_dir: Path, resume: bool, hours: 
 
 
 def pilot_fit(study: dict, out_dir: Path, steps: int = 12) -> dict:
-    """Time and memory of synthetic rows at both token caps, then a stop-and-resume check."""
+    """Time and memory of synthetic rows at the teacher token cap, then a stop-and-resume check."""
     import torch
 
     from smallagent.paths import write_json
@@ -340,7 +340,7 @@ def pilot_fit(study: dict, out_dir: Path, steps: int = 12) -> dict:
     cfg, device = study["train"], torch.device("cuda", 0)
     vocab, label_share = 150_000, 0.10
     result = {}
-    for source, length in (("toolace", study["caps"]["train_tokens"]), ("teacher", study["data"]["teacher_max_tokens"])):
+    for source, length in (("teacher", study["data"]["teacher_max_tokens"]),):
         rng = random.Random(cfg["seed"])
         rows = []
         for _ in range(steps * cfg["grad_accum"]):
