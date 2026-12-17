@@ -126,3 +126,37 @@ class RolloutFakeServerTest(unittest.TestCase):
             self.assertTrue(all(r["sampling"]["seed"] == 17 for r in rows if r["role"] == "user"))
         finally:
             server.should_exit = True
+
+
+@unittest.skipUnless(HAS_TAU2, "tau2-bench is installed only on Kaggle/Colab")
+class BenchmarkFingerprintTest(unittest.TestCase):
+    def test_fingerprints_cover_entity_ids_and_scenarios(self):
+        from smallagent.bench import DOMAINS, benchmark_fingerprints, load_tasks
+        fp = benchmark_fingerprints()
+        self.assertIn("mia_li_3668", fp)
+        self.assertTrue(any(f.startswith("#W") for f in fp))
+        self.assertTrue(all(len(f) >= 6 for f in fp))
+        for d in DOMAINS:
+            reason = load_tasks(d)[0].user_scenario.instructions.reason_for_call
+            self.assertIn(" ".join(reason.split()), fp)
+
+
+@unittest.skipUnless(_have_cuda() or importlib.util.find_spec("transformers"), "needs transformers")
+class RealTokenizerTest(unittest.TestCase):
+    def test_assistant_only_labels_with_qwen_template(self):
+        from transformers import AutoTokenizer
+        from smallagent.cli import load_study
+        from smallagent.train import encode_trace
+        rev = load_study()["revisions"]["student"]
+        tok = AutoTokenizer.from_pretrained(rev["repo"], revision=rev["rev"])
+        fn = {"name": "get_order", "arguments": '{"n": 2}'}
+        row = {"tools": [{"type": "function", "function": {"name": "get_order", "description": "", "parameters": {
+                   "type": "object", "properties": {"n": {"type": "integer"}}}}}],
+               "messages": [{"role": "system", "content": "Be brief."}, {"role": "user", "content": "Order 2?"},
+                            {"role": "assistant", "content": "", "tool_calls": [{"id": "a", "type": "function", "function": fn}]},
+                            {"role": "tool", "tool_call_id": "a", "content": "shipped"},
+                            {"role": "assistant", "content": "It shipped."}]}
+        e = encode_trace(row, tok)
+        seen = tok.decode([t for t in e["labels"] if t != -100])
+        self.assertEqual(seen, '<tool_call>\n{"name": "get_order", "arguments": {"n": 2}}\n</tool_call><|im_end|>'
+                               "It shipped.<|im_end|>")

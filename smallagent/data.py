@@ -131,33 +131,39 @@ def _parse(row: dict) -> dict:
     if any(r is None or not isinstance(v, str) for r, v in turns):
         raise Reject("bad_role")
     at = next((i for i, (r, _) in enumerate(turns) if r == "tool"), None)
-    if at is None or at < 2 or at + 1 >= len(turns):
-        raise Reject("no_tool_episode")
-    turns = turns[:at + 2]  # up to the first answer after the first tool result
-    if [r for r, _ in turns] != ["user", "assistant"] * (at // 2) + ["tool", "assistant"]:
+    if at is None:
+        turns, at, kind = turns[:2], 2, "call_only"  # request and call, no result to answer from
+        shape = ["user", "assistant"]
+    else:
+        turns, kind = turns[:at + 2], "complete"  # up to the first answer after the first result
+        shape = ["user", "assistant"] * (at // 2) + ["tool", "assistant"]
+    if [r for r, _ in turns] != shape:
         raise Reject("role_order")
     name, args = _call(turns[at - 1][1], by_name)
-    try:
-        results = json.loads(turns[at][1])
-    except ValueError:
-        raise Reject("truncated_result") from None
-    if not (isinstance(results, list) and len(results) == 1 and isinstance(results[0], dict)
-            and results[0].get("name") == name and "results" in results[0]):
-        raise Reject("result_mismatch")
+    if kind == "complete":
+        try:
+            results = json.loads(turns[at][1])
+        except ValueError:
+            raise Reject("truncated_result") from None
+        if not (isinstance(results, list) and len(results) == 1 and isinstance(results[0], dict)
+                and results[0].get("name") == name and "results" in results[0]):
+            raise Reject("result_mismatch")
     if any(_MEDIA.search(v) for _, v in turns):
         raise Reject("inline_media")
     if any(not v.strip() for _, v in turns):
         raise Reject("empty_message")
-    if not all(_ENGLISH.search(v.casefold()) for v in (turns[0][1], turns[-1][1])):
+    prose = [turns[0][1]] + ([turns[-1][1]] if kind == "complete" else [])
+    if not all(_ENGLISH.search(v.casefold()) for v in prose):
         raise Reject("not_english")
     messages = [{"role": "system", "content": TOOLACE_SYSTEM}]
     messages += [{"role": r, "content": v.strip()} for r, v in turns]
     messages[at] = {"role": "assistant", "content": "", "tool_calls": [{"id": "call_0", "type": "function", "function": {
         "name": by_name[name]["name"], "arguments": json.dumps(args, ensure_ascii=False)}}]}
-    messages[at + 1] = {"role": "tool", "tool_call_id": "call_0",
-                        "content": json.dumps(results[0]["results"], ensure_ascii=False)}
+    if kind == "complete":
+        messages[at + 1] = {"role": "tool", "tool_call_id": "call_0",
+                            "content": json.dumps(results[0]["results"], ensure_ascii=False)}
     return {"id": None, "source": "toolace", "domain": "general", "split": None, "messages": messages,
-            "tools": tools, "initial_hash": None, "final_hash": None, "checks": {}}
+            "tools": tools, "initial_hash": None, "final_hash": None, "checks": {"kind": kind}}
 
 
 def parse_toolace(row: dict) -> tuple[dict | None, str | None]:
@@ -182,6 +188,9 @@ def select_toolace(rows: list[dict], holdout: int = 24, train: int = 2000, encod
                    benchmark_ids: frozenset[str] | set[str] = frozenset()) -> tuple[list[dict], dict]:
     """Rank rows by SHA-256 of "31:<index>", filter, deduplicate and split.
 
+    The holdout uses complete episodes only. Training takes the remaining complete episodes,
+    then call-only rows, each in rank order.
+
     encodable(row) -> bool applies the token cap; benchmark_ids are strings (entity IDs,
     normalised scenarios) whose presence in a conversation rejects the row.
     """
@@ -205,11 +214,57 @@ def select_toolace(rows: list[dict], holdout: int = 24, train: int = 2000, encod
         seen.add(h)
         r["id"] = f"toolace-{i}"
         eligible.append(r)
-    counts = {"rows": len(rows), "eligible": len(eligible), "holdout": holdout, "train": train,
+    complete = [r for r in eligible if r["checks"]["kind"] == "complete"]
+    call_only = [r for r in eligible if r["checks"]["kind"] == "call_only"]
+    held = complete[:holdout]
+    fit = (complete[holdout:] + call_only)[:train]
+    counts = {"rows": len(rows), "eligible": len(eligible), "holdout": len(held), "train": len(fit),
+              "eligible_by_kind": {"complete": len(complete), "call_only": len(call_only)},
+              "train_by_kind": {k: sum(r["checks"]["kind"] == k for r in fit) for k in ("complete", "call_only")},
               "reasons": dict(reasons.most_common())}
-    if len(eligible) < holdout + train:
-        raise ValueError(f"only {len(eligible)} eligible rows, need {holdout + train}: {counts}")
-    picked = eligible[:holdout + train]
-    for n, r in enumerate(picked):
-        r["split"] = "holdout" if n < holdout else "train"
-    return picked, counts
+    if len(held) < holdout or len(fit) < train:
+        raise ValueError(f"not enough eligible rows for {holdout} holdout + {train} training: {counts}")
+    for r in held:
+        r["split"] = "holdout"
+    for r in fit:
+        r["split"] = "train"
+    return held + fit, counts
+
+
+def write_jsonl(path, rows: list[dict]) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
+    tmp.replace(path)
+
+
+def build_toolace(study: dict, out_dir) -> dict:
+    """Select ToolACE rows with the student tokenizer; writes toolace.jsonl and counts.json."""
+    from huggingface_hub import hf_hub_download
+    from transformers import AutoTokenizer
+
+    from smallagent.bench import benchmark_fingerprints
+    from smallagent.paths import write_json
+    from smallagent.train import encode_trace
+
+    rev, cfg = study["revisions"], study["data"]
+    src = hf_hub_download(rev["toolace"]["repo"], "data.json", revision=rev["toolace"]["rev"], repo_type="dataset")
+    with open(src, encoding="utf-8") as f:
+        raw = json.load(f)
+    tok = AutoTokenizer.from_pretrained(rev["student"]["repo"], revision=rev["student"]["rev"])
+    cap = study["caps"]["train_tokens"]
+    picked, counts = select_toolace(raw, cfg["toolace_holdout"], cfg["toolace_train"],
+                                    encodable=lambda r: encode_trace(r, tok, cap) is not None,
+                                    benchmark_ids=benchmark_fingerprints())
+    lengths = sorted(len(encode_trace(r, tok, cap)["input_ids"]) for r in picked)
+    counts.update(revision=rev["toolace"]["rev"], max_tokens=cap, total_tokens=sum(lengths),
+                  p50_tokens=lengths[len(lengths) // 2], p95_tokens=lengths[int(len(lengths) * 0.95)])
+    out_dir.mkdir(parents=True, exist_ok=True)
+    write_jsonl(out_dir / "toolace.jsonl", picked)
+    path = out_dir / "counts.json"
+    merged = json.loads(path.read_text()) if path.exists() else {}
+    merged["toolace"] = counts
+    write_json(path, merged)
+    print(json.dumps(counts, indent=2))
+    for r in picked[:10]:
+        print(json.dumps({"id": r["id"], "split": r["split"], "messages": r["messages"]}, ensure_ascii=False)[:1500])
+    return counts

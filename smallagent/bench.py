@@ -18,6 +18,7 @@ def load_tasks(domain: str) -> list:
 
 import hashlib
 import json
+import re
 import threading
 import time
 import uuid
@@ -54,6 +55,21 @@ def protocol_hash(study: dict, simulator: str, lang: str) -> str:
         "german_instruction": study["german_instruction"] if lang == "de" else None,
     }
     return hashlib.sha256(json.dumps(proto, sort_keys=True).encode()).hexdigest()
+
+
+_ENTITY_IDS = re.compile(r"#W\d{7}|\b[a-z]+_[a-z]+_\d{4}\b|\b(?=[A-Z]*\d)(?=\d*[A-Z])[A-Z0-9]{6}\b")
+
+
+def benchmark_fingerprints() -> set[str]:
+    """User, order and reservation IDs and call reasons of the official tasks (overlap filter)."""
+    found = set()
+    for domain in DOMAINS:
+        for task in load_tasks(domain):
+            found.update(_ENTITY_IDS.findall(task.model_dump_json()))
+            reason = getattr(task.user_scenario.instructions, "reason_for_call", None)
+            if reason and len(reason) >= 20:
+                found.add(" ".join(reason.split()))
+    return found
 
 
 def count_calls(messages: list[dict]) -> dict:

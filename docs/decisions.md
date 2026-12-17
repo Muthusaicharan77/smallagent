@@ -51,3 +51,12 @@ outside them is a new question. Where a decision differs from `docs/spec.md`, th
 
 ## Added 2026-12-16 (Task 2)
 - Colab notebooks mount his Google Drive and keep outputs and checkpoints in `My Drive/smallagent/out`.
+
+## Added 2026-12-17 (Task 5, approved by him)
+- **Training token cap:** 10,240 for teacher traces (`data.teacher_max_tokens`), 4,096 for ToolACE.
+  The policy and tool schemas alone take about 4,700 (airline), 4,600 (retail) and 7,100 (telecom)
+  tokens, so the spec's 4,096 cap would reject every teacher trace. The training pilot checks
+  memory and time at 10,240 tokens first; if it does not fit one T4 or the 12 GPU-hour budget, stop and ask.
+- **ToolACE:** only about 470-590 complete English tool episodes exist, not 2,024. The 24 holdout
+  rows and the first training rows are complete episodes; call-only rows (request and correct call)
+  fill training up to 2,000. The counts of both kinds are reported.

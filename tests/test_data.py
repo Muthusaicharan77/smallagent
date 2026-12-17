@@ -78,6 +78,30 @@ class ToolAceTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             select_toolace(rows, holdout=2, train=11)
 
+    def _call_only(self, i):
+        r = row(user=f"Can you show sector {i}?")
+        r["conversations"] = r["conversations"][:2]
+        return r
+
+    def test_call_only_row_ends_at_the_call(self):
+        r, reason = parse_toolace(self._call_only(1))
+        self.assertIsNone(reason)
+        self.assertEqual(r["checks"]["kind"], "call_only")
+        self.assertEqual([m["role"] for m in r["messages"]], ["system", "user", "assistant"])
+        self.assertTrue(r["messages"][-1]["tool_calls"])
+        self.assertEqual(parse_toolace(row())[0]["checks"]["kind"], "complete")
+
+    def test_call_only_fills_after_complete_rows(self):
+        rows = [self._call_only(i) for i in range(8)] + [row(user=f"Can you show trend {i}?") for i in range(5)]
+        picked, counts = select_toolace(rows, holdout=2, train=6)
+        kinds = [(r["split"], r["checks"]["kind"]) for r in picked]
+        self.assertEqual(kinds, [("holdout", "complete")] * 2 + [("train", "complete")] * 3
+                         + [("train", "call_only")] * 3)
+        self.assertEqual(counts["eligible_by_kind"], {"complete": 5, "call_only": 8})
+        self.assertEqual(counts["train_by_kind"], {"complete": 3, "call_only": 3})
+        with self.assertRaises(ValueError):  # the holdout never uses call-only rows
+            select_toolace(rows, holdout=6, train=1)
+
     def test_benchmark_match_rejected(self):
         rows = [row(user="Can you show order #W2378156?"), row()]
         picked, counts = select_toolace(rows, holdout=0, train=1, benchmark_ids={"#W2378156"})

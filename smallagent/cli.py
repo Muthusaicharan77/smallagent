@@ -92,6 +92,13 @@ def cmd_pilot(args) -> None:
     print(json.dumps({k: v for k, v in result.items() if k != "records"}, indent=2))
 
 
+def cmd_data(args) -> None:
+    from smallagent import data
+
+    if args.source == "toolace":
+        data.build_toolace(load_study(), out_root() / "data")
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="smallagent")
     sub = p.add_subparsers(dest="stage", required=True)
@@ -109,6 +116,9 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--concurrency", type=int, default=1)
     t.add_argument("--batch-window-ms", type=int, default=50)
     t.set_defaults(func=cmd_pilot)
+    a = sub.add_parser("data", help="build training data")
+    a.add_argument("--source", choices=["toolace"], required=True)
+    a.set_defaults(func=cmd_data)
     return p
 
 

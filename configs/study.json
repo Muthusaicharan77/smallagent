@@ -29,6 +29,7 @@
     "min_train_per_domain": 70,
     "holdout_per_domain": 8,
     "yield_floor": 0.40,
+    "teacher_max_tokens": 10240,
     "toolace_holdout": 24,
     "toolace_train": 2000
   },
