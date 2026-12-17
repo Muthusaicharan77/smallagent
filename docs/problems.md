@@ -94,8 +94,8 @@ The CLI returned an empty log while a run was active. Fix: read the live log on 
 
 **15. vLLM was slower than our own engine on a T4, and crashed (0.74 GPU-hours).**
 vLLM was expected to be 3 to 5x faster. That estimate came from newer GPUs. The T4 has no flash attention,
-so vLLM 0.10.2 fell back to a slower backend: about 10 tokens per second in total for the 4B model, and about
-0.5 s per token for a single request, against 0.065 s with our engine. Then PyTorch's CUDA-graph code
+so vLLM 0.10.2 fell back to a slower backend: at most about 12 tokens per second in total for the 4B model
+across six conversations, against about 15 for one conversation with our engine. Then PyTorch's CUDA-graph code
 crashed the 4B server. vLLM was dropped.
 
 ## What to do differently
