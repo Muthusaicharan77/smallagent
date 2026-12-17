@@ -211,6 +211,15 @@ class PilotLogicTest(unittest.TestCase):
         self.assertEqual(s["slowest_episode_s"], {"base": 30.0, "teacher": 50.0})
         self.assertEqual(s["wall_per_episode_s"], 20.0)
 
+    def test_fail_fast_when_nothing_works(self):
+        from smallagent.pilot import all_failing
+        bad, ok = self._ep("base", 1.0, "error"), self._ep("base", 1.0)
+        self.assertFalse(all_failing([bad], limit=2))
+        self.assertTrue(all_failing([bad, bad], limit=2))
+        self.assertFalse(all_failing([ok, bad, bad], limit=3))
+        self.assertTrue(all_failing([ok, bad, bad, bad], limit=3))
+        self.assertFalse(all_failing([{**bad, "termination": "context_cap"}] * 3, limit=2))
+
     def test_batching_needs_identical_and_1_5x(self):
         from smallagent.pilot import batching_decision
         c1 = {"wall_per_episode_s": 300.0}

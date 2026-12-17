@@ -48,6 +48,28 @@ def _have_cuda():
 
 
 @unittest.skipUnless(_have_cuda(), "needs CUDA")
+class AttentionMemoryTest(unittest.TestCase):
+    def test_long_prompt_uses_linear_memory_attention(self):
+        """Qwen's grouped heads must not fall back to the quadratic math kernel on a T4."""
+        import torch
+        from transformers import Qwen3Config, Qwen3Model
+        from smallagent.serve import use_efficient_attention
+        use_efficient_attention()
+        cfg = Qwen3Config(vocab_size=1000, hidden_size=2560, intermediate_size=2560, num_hidden_layers=1,
+                          num_attention_heads=32, num_key_value_heads=8, head_dim=128, attn_implementation="sdpa")
+        model = Qwen3Model(cfg).half().to("cuda:0").eval()
+        ids = torch.randint(0, 1000, (1, 12000), device="cuda:0")
+        torch.cuda.reset_peak_memory_stats(0)
+        before = torch.cuda.memory_allocated(0)
+        with torch.inference_mode():
+            model(input_ids=ids)
+        used = (torch.cuda.max_memory_allocated(0) - before) / 2**30
+        self.assertLess(used, 2.5)  # the attention matrix alone would need 17 GiB
+        del model
+        torch.cuda.empty_cache()
+
+
+@unittest.skipUnless(_have_cuda(), "needs CUDA")
 class BatchingTest(unittest.TestCase):
     def test_batched_equals_single(self):
         from smallagent.serve import check_batched_equals_single

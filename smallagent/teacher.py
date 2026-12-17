@@ -11,6 +11,7 @@ from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from pathlib import Path
 
 from smallagent.data import next_attempt, size_plan, summarize_attempts, write_jsonl
+from smallagent.pilot import all_failing
 
 TRACE_SIMULATOR = "qwen3-4b-trace-nf4"
 PILOT_COUNTS = {"train": 30, "holdout": 10}
@@ -53,6 +54,9 @@ def collect(plan: dict, ledger: Path, run_one, seeds, concurrency: int = 1, hour
                     f.flush()
                 print(domain, split, index, seed, "accepted" if row["accepted"] else row["reason"],
                       f"{row['wall_s']} s", flush=True)
+                if all_failing(attempts, limit=4):
+                    pool.shutdown(wait=False, cancel_futures=True)
+                    raise SystemExit("stopped: the last four attempts ended in model or server errors")
 
 
 def _dialogue(simulation: dict) -> list[dict]:
@@ -84,6 +88,7 @@ def make_runner(study: dict):
             raise RuntimeError(f"{task.id}: reference action does not decide the reward")
         ep = rollout(domain, task, "teacher", "en", seed, TRACE_SIMULATOR)
         out = {"task_id": task.id, "wall_s": ep["wall_s"], "reward": ep["reward"], "termination": ep["termination"],
+               "status": ep["status"],
                "agent_calls": ep["agent_calls"], "user_calls": ep["user_calls"], "row": None, "accepted": False}
         if ep["status"] != "ok":
             return {**out, "reason": ep["termination"], "error": ep["error"]}

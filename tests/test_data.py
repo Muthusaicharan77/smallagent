@@ -228,7 +228,7 @@ class CollectTest(unittest.TestCase):
         def run_one(domain, split, index, seed):
             calls.append((index, seed))
             ok = index != 1
-            return {"accepted": ok, "reason": None if ok else "reward", "wall_s": 1.0, "row": {"id": index} if ok else None}
+            return {"status": "ok", "accepted": ok, "reason": None if ok else "reward", "wall_s": 1.0, "row": {"id": index} if ok else None}
 
         collect(self.PLAN, path, run_one, seeds=(37, 41), **kw)
         return calls

@@ -7,6 +7,7 @@ under local_eval["c<concurrency>"]; full episodes to out/pilot/c<concurrency>/.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import time
@@ -34,6 +35,13 @@ def summarize_mode(episodes: list[dict], wall_total_s: float, concurrency: int) 
             "errors": len(episodes) - len(done), "wall_total_s": round(wall_total_s, 1),
             "wall_per_episode_s": round(wall_total_s / len(episodes), 2) if episodes else None,
             "slowest_episode_s": slowest}
+
+
+def all_failing(episodes: list[dict], limit: int) -> bool:
+    """True if the last `limit` episodes all ended in a model or server error (not a token cap)."""
+    last = episodes[-limit:]
+    return len(last) == limit and all(
+        e["status"] == "error" and e.get("termination") != "context_cap" for e in last)
 
 
 def batching_decision(check: dict | None, single: dict, concurrent: dict) -> dict:
@@ -66,7 +74,8 @@ class Server:
 
     def __enter__(self) -> "Server":
         self.log = open(self.log_path, "w")
-        self.proc = subprocess.Popen(self.cmd, cwd=REPO, stdout=self.log, stderr=subprocess.STDOUT)
+        self.proc = subprocess.Popen(self.cmd, cwd=REPO, stdout=self.log, stderr=subprocess.STDOUT,
+                                     env={**os.environ, "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"})
         t0 = time.monotonic()
         try:
             while True:
@@ -144,6 +153,9 @@ def run_pilot(concurrency: int, window_ms: int) -> dict:
                         write_json(work / f"{arm}-{ep['lang']}-{ep['domain']}.json", ep)
                         print(mode, arm, ep["lang"], ep["domain"], ep["status"], ep["termination"],
                               "reward", ep["reward"], "wall_s", ep["wall_s"], ep.get("error", ""), flush=True)
+                        if all_failing(episodes, limit=2):
+                            pool.shutdown(wait=False, cancel_futures=True)
+                            raise SystemExit(f"pilot stopped: episodes keep failing, see {work}")
                 wall += time.perf_counter() - t0
                 servers[f"agent-{arm}"] = {**agent.get("/stats"), "load_s": agent.load_s,
                                            **route_evidence(agent.rows())}

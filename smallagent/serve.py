@@ -86,6 +86,23 @@ class Batcher:
             self._run(batch)
 
 
+def use_efficient_attention() -> None:
+    """Keep SDPA on the memory-efficient kernel on GPUs without flash attention (T4).
+
+    Without a padding mask, transformers hands Qwen's grouped key/value heads to SDPA unexpanded.
+    The memory-efficient kernel rejects that shape, and PyTorch falls back to the math kernel,
+    which materialises the full attention matrix (3.5 GiB per layer at 4,900 tokens for the 14B).
+    Expanding the heads avoids it; disabling the math kernel turns any new fallback into an error.
+    """
+    import torch
+    from transformers.integrations import sdpa_attention
+
+    if not hasattr(sdpa_attention, "use_gqa_in_sdpa"):
+        raise RuntimeError("transformers changed its SDPA integration; recheck use_efficient_attention")
+    sdpa_attention.use_gqa_in_sdpa = lambda *args, **kwargs: False
+    torch.backends.cuda.enable_math_sdp(False)
+
+
 class Generator:
     """A Qwen model in NF4 with FP16 compute and SDPA attention on one GPU."""
 
@@ -93,6 +110,7 @@ class Generator:
         import torch
         from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
+        use_efficient_attention()
         self.torch = torch
         self.device = device
         self.tok = AutoTokenizer.from_pretrained(repo, revision=rev)
