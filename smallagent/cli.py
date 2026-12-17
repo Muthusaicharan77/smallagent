@@ -88,7 +88,7 @@ def cmd_pilot(args) -> None:
     from smallagent.pilot import run_pilot
 
     window = args.batch_window_ms if args.concurrency > 1 else 0
-    result = run_pilot(args.concurrency, window, args.prefix_slots)
+    result = run_pilot(args.concurrency, window, args.prefix_slots, args.engine, args.repeats)
     print(json.dumps({k: v for k, v in result.items() if k != "records"}, indent=2))
 
 
@@ -135,6 +135,8 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--concurrency", type=int, default=1)
     t.add_argument("--batch-window-ms", type=int, default=50)
     t.add_argument("--prefix-slots", type=int, default=0)
+    t.add_argument("--engine", choices=["transformers", "vllm"], default="transformers")
+    t.add_argument("--repeats", type=int, default=1, help="seeds per task, for steadier throughput")
     t.set_defaults(func=cmd_pilot)
     a = sub.add_parser("data", help="build training data")
     a.add_argument("--source", choices=["toolace", "teacher", "mixed"], required=True)

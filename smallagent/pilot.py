@@ -52,8 +52,8 @@ def batching_decision(check: dict | None, single: dict, concurrent: dict) -> dic
             "adopt": identical and speedup >= MIN_SPEEDUP}
 
 
-def mode_name(concurrency: int, prefix_slots: int) -> str:
-    return f"c{concurrency}" + ("-cache" if prefix_slots else "")
+def mode_name(concurrency: int, prefix_slots: int, engine: str = "transformers") -> str:
+    return f"c{concurrency}" + ("-vllm" if engine == "vllm" else "-cache" if prefix_slots else "")
 
 
 class Server:
@@ -61,7 +61,7 @@ class Server:
 
     def __init__(self, model: dict, device: int, port: int, name: str, window_ms: int,
                  workdir: Path, adapter: str | None = None, load_timeout_s: int = 2700,
-                 prefix_slots: int = 0):
+                 prefix_slots: int = 0, engine: str = "transformers"):
         workdir.mkdir(parents=True, exist_ok=True)
         self.url = f"http://127.0.0.1:{port}"
         self.calls = workdir / f"calls-{name}.jsonl"
@@ -70,7 +70,7 @@ class Server:
         self.cmd = [sys.executable, "-m", "smallagent.serve", "--repo", model["repo"],
                     "--rev", model["rev"], "--device", str(device), "--port", str(port),
                     "--name", name, "--batch-window-ms", str(window_ms), "--calls", str(self.calls),
-                    "--prefix-slots", str(prefix_slots)]
+                    "--prefix-slots", str(prefix_slots), "--engine", engine]
         if adapter:
             self.cmd += ["--adapter", adapter]
 
@@ -104,7 +104,7 @@ class Server:
         if self.proc.poll() is None:
             self.proc.terminate()
             try:
-                self.proc.wait(30)
+                self.proc.wait(60)
             except subprocess.TimeoutExpired:
                 self.proc.kill()
                 self.proc.wait()
@@ -129,14 +129,17 @@ def route_evidence(rows: list[dict]) -> dict:
             "mean_call_s": round(gen / len(ok), 2) if ok else None}
 
 
-def run_pilot(concurrency: int, window_ms: int, prefix_slots: int = 0) -> dict:
+def run_pilot(concurrency: int, window_ms: int, prefix_slots: int = 0, engine: str = "transformers",
+              repeats: int = 1) -> dict:
     from loguru import logger
 
     from smallagent.bench import ARM_MODELS, DOMAINS, SIMULATOR_MODELS, configure_routes, load_tasks, rollout
     from smallagent.cli import load_study
 
     models = load_study()["revisions"]
-    mode = mode_name(concurrency, prefix_slots)
+    mode = mode_name(concurrency, prefix_slots, engine)
+    simulator = "qwen3-14b-awq" if engine == "vllm" else PILOT_SIMULATOR
+    arm_models = {**ARM_MODELS, **({"teacher": "teacher_awq"} if engine == "vllm" else {})}
     work = out_root() / "pilot" / mode
     if work.exists():
         raise SystemExit(f"{work} already exists; a pilot mode runs once per output root")
@@ -145,20 +148,20 @@ def run_pilot(concurrency: int, window_ms: int, prefix_slots: int = 0) -> dict:
     logger.add(str(work / "harness.log"), level="WARNING")
     first = {d: load_tasks(d)[0] for d in DOMAINS}
     episodes, wall, servers = [], 0.0, {}
-    with Server(models[SIMULATOR_MODELS[PILOT_SIMULATOR]], 1, USER_PORT, "user", window_ms, work,
-                prefix_slots=prefix_slots) as user:
+    with Server(models[SIMULATOR_MODELS[simulator]], 1, USER_PORT, "user", window_ms, work,
+                prefix_slots=prefix_slots, engine=engine) as user:
         for arm in PILOT_ARMS:
-            with Server(models[ARM_MODELS[arm]], 0, AGENT_PORT, f"agent-{arm}", window_ms, work,
-                        prefix_slots=prefix_slots) as agent:
+            with Server(models[arm_models[arm]], 0, AGENT_PORT, f"agent-{arm}", window_ms, work,
+                        prefix_slots=prefix_slots, engine=engine) as agent:
                 configure_routes(agent=agent.url + "/v1", user=user.url + "/v1")
                 t0 = time.perf_counter()
                 with ThreadPoolExecutor(concurrency) as pool:
-                    futures = [pool.submit(rollout, d, first[d], arm, lang, PILOT_SEED, PILOT_SIMULATOR)
-                               for d in DOMAINS for lang in ("en", "de")]
+                    futures = [pool.submit(rollout, d, first[d], arm, lang, PILOT_SEED + 1000 * n, simulator)
+                               for n in range(repeats) for d in DOMAINS for lang in ("en", "de")]
                     for fut in as_completed(futures):
                         ep = fut.result()
                         episodes.append(ep)
-                        write_json(work / f"{arm}-{ep['lang']}-{ep['domain']}.json", ep)
+                        write_json(work / f"{arm}-{ep['lang']}-{ep['domain']}-{ep['seed']}.json", ep)
                         print(mode, arm, ep["lang"], ep["domain"], ep["status"], ep["termination"],
                               "reward", ep["reward"], "wall_s", ep["wall_s"], ep.get("error", ""), flush=True)
                         if all_failing(episodes, limit=2):
@@ -171,7 +174,7 @@ def run_pilot(concurrency: int, window_ms: int, prefix_slots: int = 0) -> dict:
         servers["user"]["telecom_tool_calls"] = sum(
             1 for r in user.rows() if r.get("n_calls") and "/telecom/" in (r.get("tag") or ""))
     result = summarize_mode(episodes, wall, concurrency)
-    result.update(window_ms=window_ms, prefix_slots=prefix_slots, simulator=PILOT_SIMULATOR, seed=PILOT_SEED, servers=servers,
+    result.update(window_ms=window_ms, prefix_slots=prefix_slots, simulator=simulator, engine=engine, repeats=repeats, seed=PILOT_SEED, servers=servers,
                   reserved_tasks={d: str(t.id) for d, t in first.items()},
                   records=[{k: v for k, v in e.items() if k != "simulation"} for e in episodes])
     path = out_root() / "pilot.json"
@@ -181,7 +184,7 @@ def run_pilot(concurrency: int, window_ms: int, prefix_slots: int = 0) -> dict:
     if "c1" in modes and prefix_slots:
         pilot["prefix_cache_speedup"] = round(
             modes["c1"]["wall_per_episode_s"] / result["wall_per_episode_s"], 3)
-    if "c1" in modes and concurrency > 1 and not prefix_slots:
+    if "c1" in modes and concurrency > 1 and not prefix_slots and engine == "transformers":
         check_path = out_root() / "batching_check.json"
         check = json.loads(check_path.read_text()) if check_path.exists() else None
         pilot["batching"] = {**batching_decision(check, modes["c1"], result), "check": check}

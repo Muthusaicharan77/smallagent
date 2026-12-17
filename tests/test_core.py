@@ -171,6 +171,90 @@ class ServeLogicTest(unittest.TestCase):
         self.assertFalse(fits_context(16001, 384, 16384))
 
 
+class VllmClientTest(unittest.TestCase):
+    """Our server hands prompt token IDs to vLLM and turns its answer into our result fields."""
+
+    def _upstream(self, choice, usage):
+        import json
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+        seen = []
+
+        class H(BaseHTTPRequestHandler):
+            def do_POST(self):
+                seen.append((self.path, json.loads(self.rfile.read(int(self.headers["Content-Length"])))))
+                data = json.dumps({"choices": [choice], "usage": usage}).encode()
+                self.send_response(200)
+                self.end_headers()
+                self.wfile.write(data)
+
+            def log_message(self, *a):
+                pass
+        srv = HTTPServer(("127.0.0.1", 0), H)
+        threading.Thread(target=srv.serve_forever, daemon=True).start()
+        self.addCleanup(srv.server_close)
+        self.addCleanup(srv.shutdown)
+        return f"http://127.0.0.1:{srv.server_port}", seen
+
+    def test_request_and_result(self):
+        from smallagent.vllm_engine import complete
+        url, seen = self._upstream({"text": "Done.<|im_end|>", "finish_reason": "stop"},
+                                   {"prompt_tokens": 3, "completion_tokens": 3,
+                                    "prompt_tokens_details": {"cached_tokens": 2}})
+        r = complete(url, [5, 6, 7], {"max_tokens": 384, "temperature": 0.6, "top_p": 0.95, "seed": 17}, [151645])
+        path, body = seen[0]
+        self.assertEqual(path, "/v1/completions")
+        self.assertEqual({k: body[k] for k in ("prompt", "max_tokens", "temperature", "top_p", "seed", "top_k",
+                                               "stop_token_ids", "skip_special_tokens")},
+                         {"prompt": [5, 6, 7], "max_tokens": 384, "temperature": 0.6, "top_p": 0.95, "seed": 17,
+                          "top_k": -1, "stop_token_ids": [151645], "skip_special_tokens": False})
+        self.assertEqual((r["text"], r["prompt_tokens"], r["completion_tokens"], r["hit_length"], r["reused_tokens"]),
+                         ("Done.", 3, 2, False, 2))
+
+    def test_stopping_the_server_stops_vllm_and_its_workers(self):
+        import signal
+        import subprocess
+        import sys
+        import time
+        code = ("import subprocess, sys, uvicorn\n"
+                "from smallagent.vllm_engine import spawn, stop, exit_on_sigterm\n"
+                "exit_on_sigterm()\n"
+                "p = spawn(['bash', '-c', 'sleep 300 & echo $!; wait'], stdout=subprocess.PIPE, text=True)\n"
+                "print(p.stdout.readline().strip(), flush=True)\n"
+                "async def app(scope, receive, send): pass\n"
+                "try:\n    uvicorn.run(app, host='127.0.0.1', port=0, lifespan='off', log_level='critical')\n"
+                "finally:\n    stop(p)\n")
+        srv = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+        worker = int(srv.stdout.readline())
+        time.sleep(1.5)
+        srv.send_signal(signal.SIGTERM)
+        srv.wait(20)
+        srv.stdout.close()
+        state = subprocess.run(["ps", "-o", "stat=", "-p", str(worker)], capture_output=True, text=True).stdout.strip()
+        self.assertTrue(state == "" or state.startswith("Z"), state)
+
+    def test_greedy_and_length_cap(self):
+        from smallagent.vllm_engine import complete
+        url, seen = self._upstream({"text": "Long", "finish_reason": "length"},
+                                   {"prompt_tokens": 1, "completion_tokens": 4})
+        r = complete(url, [5], {"max_tokens": 4, "temperature": 0.0, "top_p": None, "seed": None}, [1])
+        self.assertEqual((seen[0][1]["temperature"], seen[0][1]["top_p"]), (0.0, 1.0))
+        self.assertEqual((r["completion_tokens"], r["hit_length"], r["reused_tokens"]), (4, True, 0))
+
+    def test_pilot_engine_flags(self):
+        import tempfile
+        from pathlib import Path
+
+        from smallagent.cli import build_parser
+        from smallagent.pilot import Server, mode_name
+        a = build_parser().parse_args(["pilot", "--engine", "vllm", "--concurrency", "6", "--repeats", "2"])
+        self.assertEqual((a.engine, a.repeats), ("vllm", 2))
+        self.assertEqual(mode_name(6, 0, "vllm"), "c6-vllm")
+        with tempfile.TemporaryDirectory() as d:
+            cmd = Server({"repo": "r", "rev": "v"}, 1, 8002, "n", 0, Path(d), engine="vllm").cmd
+        self.assertEqual(cmd[cmd.index("--engine") + 1], "vllm")
+
+
 class PanelTest(unittest.TestCase):
     def test_panel_skips_pilot_task_and_ranks_by_hash(self):
         import hashlib

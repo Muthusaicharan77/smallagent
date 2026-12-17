@@ -64,3 +64,9 @@ outside them is a new question. Where a decision differs from `docs/spec.md`, th
 ## Added 2026-12-17 (Task 4, approved by him)
 - **Setup GPU budget:** 10 GPU-hours instead of 5, counting each reserved T4. The project total stays 50.
   One run of at most 90 minutes measures the faster decoding. If the evaluation still does not fit, stop and ask.
+
+## Added 2026-12-17 (inference engine, approved by him)
+- **vLLM:** test vLLM 0.10.2 as the inference engine, with the 4B in FP16 and Qwen3-14B-AWQ as the 14B, because the
+  Transformers engine projects to 43-52 GPU-hours of evaluation against 13 planned. Every arm uses the same engine.
+- One test run of at most 60 minutes. Setup GPU budget: 12 GPU-hours (was 10); project total stays 50.
+- Adopt it only if it is at least 2.5x faster than 158.5 s per conversation (63 s or less). Otherwise stop and ask.

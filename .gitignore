@@ -23,3 +23,4 @@ kaggle.json
 token.txt
 hf_token*
 *.key
+.vllm/

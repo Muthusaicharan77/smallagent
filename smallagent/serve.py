@@ -117,6 +117,12 @@ def use_efficient_attention() -> None:
     attention.install()
 
 
+def render_prompt(tok, messages: list[dict], tools: list[dict] | None) -> list[int]:
+    text = tok.apply_chat_template(to_template_messages(messages), tools=tools or None,
+                                   add_generation_prompt=True, tokenize=False, enable_thinking=False)
+    return tok(text, add_special_tokens=False)["input_ids"]
+
+
 class Generator:
     """A Qwen model in NF4 with FP16 compute and SDPA attention on one GPU."""
 
@@ -146,10 +152,7 @@ class Generator:
         self.eos = set(eos if isinstance(eos, list) else [eos])
 
     def render(self, messages: list[dict], tools: list[dict] | None) -> list[int]:
-        text = self.tok.apply_chat_template(to_template_messages(messages), tools=tools or None,
-                                            add_generation_prompt=True, tokenize=False,
-                                            enable_thinking=False)
-        return self.tok(text, add_special_tokens=False)["input_ids"]
+        return render_prompt(self.tok, messages, tools)
 
     def generate(self, batch: list[tuple[list[int], dict]]) -> list[dict]:
         torch = self.torch
@@ -253,10 +256,11 @@ def make_app(gen: Generator, batcher: Batcher, name: str, calls_path: str | None
                 "type": "invalid_request_error", "code": "context_cap"}})
         out = batcher.submit(ids, params)
         parsed = parse_qwen_output(out["text"])
-        resp = chat_response(name, parsed, out["prompt_tokens"], len(out["tokens"]), out["hit_length"],
+        new = out["completion_tokens"] if "completion_tokens" in out else len(out["tokens"])
+        resp = chat_response(name, parsed, out["prompt_tokens"], new, out["hit_length"],
                              raw_text=out["text"], extra={"gen_s": out["gen_s"], "batch": out["batch"]})
         log_call({"tag": tag, "role": role, "prompt_tokens": out["prompt_tokens"],
-                  "completion_tokens": len(out["tokens"]), "error": parsed["error"],
+                  "completion_tokens": new, "error": parsed["error"],
                   "finish": resp["choices"][0]["finish_reason"], "n_calls": len(parsed["tool_calls"]),
                   "gen_s": round(out["gen_s"], 3), "wall_s": round(time.perf_counter() - t0, 3),
                   "batch": out["batch"], "reused_tokens": out.get("reused_tokens", 0), "sampling": {k: params[k] for k in ("temperature", "top_p", "seed")}})
@@ -394,10 +398,24 @@ def main(argv=None) -> None:
     p.add_argument("--adapter")
     p.add_argument("--batch-window-ms", type=int, default=0)
     p.add_argument("--prefix-slots", type=int, default=0, help="conversations whose KV cache is kept")
+    p.add_argument("--engine", choices=["transformers", "vllm"], default="transformers")
     p.add_argument("--calls")
     a = p.parse_args(argv)
     import uvicorn
 
+    if a.engine == "vllm":
+        if a.adapter:
+            raise SystemExit("--adapter is not supported with --engine vllm yet")
+        from smallagent.vllm_engine import VllmEngine, exit_on_sigterm
+
+        exit_on_sigterm()
+        engine = VllmEngine(a.repo, a.rev, a.device, a.port + 1000, CONTEXT_CAP)
+        try:
+            uvicorn.run(make_app(engine, engine, a.name, a.calls), host="127.0.0.1", port=a.port,
+                        log_level="warning")
+        finally:
+            engine.close()
+        return
     gen = Generator(a.repo, a.rev, a.device, a.adapter, a.prefix_slots)
     batcher = Batcher(gen.generate, window_ms=a.batch_window_ms)
     app = make_app(gen, batcher, a.name, a.calls)

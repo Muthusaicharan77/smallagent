@@ -24,7 +24,7 @@ import time
 import uuid
 
 ARM_MODELS = {"base": "student", "teacher-only": "student", "mixed": "student", "teacher": "teacher"}
-SIMULATOR_MODELS = {"qwen3-14b-nf4": "teacher", "qwen3-4b-trace-nf4": "student"}
+SIMULATOR_MODELS = {"qwen3-14b-nf4": "teacher", "qwen3-14b-awq": "teacher_awq", "qwen3-4b-trace-nf4": "student"}
 
 # Loopback chat-completions bases for the agent and the simulated user, set by the stage that
 # starts the servers: {"agent": "http://127.0.0.1:8001/v1", "user": "http://127.0.0.1:8002/v1"}.

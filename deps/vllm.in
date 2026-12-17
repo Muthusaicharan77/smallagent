@@ -1,0 +1,4 @@
+# vLLM inference environment (.vllm) for Kaggle, CPython 3.11, separate from .gpu.
+vllm==0.10.2
+torch==2.8.0
+transformers==4.57.6
