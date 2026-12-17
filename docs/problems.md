@@ -19,9 +19,10 @@ New problems are added at the end.
 | 9 | 17 Dec | Pilot v2: batching gave little speed and ran out of memory | batching dropped |
 | 10 | 17 Dec | Conversations took 7.6 minutes each | 2.9x faster, not enough |
 | 11 | 17 Dec | GPU-hours were undercounted and the setup budget was exceeded | corrected |
-| 12 | 17 Dec | The evaluation does not fit its GPU budget | open, testing vLLM |
+| 12 | 17 Dec | The evaluation does not fit its GPU budget | open |
 | 13 | 17 Dec | The Pi cannot run the PyTorch tests | worked around |
 | 14 | 17 Dec | No live view of Kaggle runs from the command line | worked around |
+| 15 | 17 Dec | vLLM was slower than our own engine on a T4, and crashed | vLLM dropped |
 
 ## Details
 
@@ -81,8 +82,8 @@ the next run. The setup budget was raised.
 
 **12. The evaluation does not fit its GPU budget.**
 The plan has 13 GPU-hours. The measured speed projects to 43, or 52 with a margin. The spec's
-estimate of 0.5 to 3 minutes per conversation was not based on a measurement. Next: test vLLM, which
-runs several conversations at once. If it is not at least 2.5x faster, reconsider scope or budget.
+estimate of 0.5 to 3 minutes per conversation was not based on a measurement. vLLM was tested and
+did not help (problem 15).
 
 **13. The Pi cannot run the PyTorch tests.**
 It has no PyTorch and about 1.5 GB of free disk. Fix: those tests run on Kaggle CPU sessions, which use
@@ -91,9 +92,16 @@ no GPU allowance, before any GPU run.
 **14. No live view of Kaggle runs from the command line.**
 The CLI returned an empty log while a run was active. Fix: read the live log on the Kaggle page.
 
+**15. vLLM was slower than our own engine on a T4, and crashed (0.74 GPU-hours).**
+vLLM was expected to be 3 to 5x faster. That estimate came from newer GPUs. The T4 has no flash attention,
+so vLLM 0.10.2 fell back to a slower backend: about 10 tokens per second in total for the 4B model, and about
+0.5 s per token for a single request, against 0.065 s with our engine. Then PyTorch's CUDA-graph code
+crashed the 4B server. vLLM was dropped.
+
 ## What to do differently
 
 - Measure the speed of one real conversation before setting budgets for the whole project.
 - Test memory at the real prompt length, not with short test prompts.
 - Check data assumptions (row counts, token lengths) while writing the spec.
 - Count GPU-hours the same way in the budget and in the running total.
+- Before adopting an engine, check which attention code it uses on the actual GPU, not only whether the GPU is supported.

@@ -1,0 +1,20 @@
+(APIServer pid=482) WARNING 12-17 17:16:02 [__init__.py:1217] awq quantization is not fully optimized yet. The speed can be slower than non-quantized models.
+(EngineCore_DP0 pid=1115) ERROR 12-17 17:19:00 [fa_utils.py:57] Cannot use FA version 2 is not supported due to FA2 is only supported on devices with compute capability >= 8
+(EngineCore_DP0 pid=1115) ERROR 12-17 17:32:41 [core.py:720]   File "/tmp/smallagent/.vllm/lib/python3.11/site-packages/torch/nn/attention/flex_attention.py", line 832, in create_block_mask
+(EngineCore_DP0 pid=1115) ERROR 12-17 17:32:41 [core.py:720]   File "/tmp/smallagent/.vllm/lib/python3.11/site-packages/vllm/v1/attention/backends/flex_attention.py", line 481, in build_block_mask
+(EngineCore_DP0 pid=1115) ERROR 12-17 17:32:41 [core.py:720]   File "/tmp/smallagent/.vllm/lib/python3.11/site-packages/vllm/v1/attention/backends/flex_attention.py", line 511, in __post_init__
+(EngineCore_DP0 pid=1115) ERROR 12-17 17:32:41 [core.py:720]   File "/tmp/smallagent/.vllm/lib/python3.11/site-packages/vllm/v1/attention/backends/flex_attention.py", line 578, in build
+(EngineCore_DP0 pid=1115) ERROR 12-17 17:32:41 [core.py:720]     out = FlexAttentionMetadata(
+(EngineCore_DP0 pid=1115) ERROR 12-17 17:32:41 [core.py:720] RuntimeError: Expected curr_block->next == nullptr to be true, but got false.  (Could this error message be improved?  If so, please report an enhancement request to PyTorch.)
+(EngineCore_DP0 pid=1115) ERROR 12-17 17:32:41 [dump_input.py:69] Dumping input data for V1 LLM engine (v0.10.2) with config: model='Qwen/Qwen3-4B-Instruct-2507', speculative_config=None, tokenizer='Qwen/Qwen3-4B-Instruct-2507', skip_tokenizer_init=False, toke
+(EngineCore_DP0 pid=1115)   File "/tmp/smallagent/.vllm/lib/python3.11/site-packages/torch/nn/attention/flex_attention.py", line 832, in create_block_mask
+(EngineCore_DP0 pid=1115)   File "/tmp/smallagent/.vllm/lib/python3.11/site-packages/vllm/v1/attention/backends/flex_attention.py", line 481, in build_block_mask
+(EngineCore_DP0 pid=1115)   File "/tmp/smallagent/.vllm/lib/python3.11/site-packages/vllm/v1/attention/backends/flex_attention.py", line 511, in __post_init__
+(EngineCore_DP0 pid=1115)   File "/tmp/smallagent/.vllm/lib/python3.11/site-packages/vllm/v1/attention/backends/flex_attention.py", line 578, in build
+(EngineCore_DP0 pid=1115) INFO 12-17 17:18:59 [core.py:76] Initializing a V1 LLM engine (v0.10.2) with config: model='Qwen/Qwen3-4B-Instruct-2507', speculative_config=None, tokenizer='Qwen/Qwen3-4B-Instruct-2507', skip_tokenizer_init=False, tokenizer_mode=auto
+(EngineCore_DP0 pid=1115) INFO 12-17 17:19:01 [cuda.py:368] Using FlexAttention backend on V1 engine.
+(EngineCore_DP0 pid=1115)     out = FlexAttentionMetadata(
+(EngineCore_DP0 pid=1115) RuntimeError: Expected curr_block->next == nullptr to be true, but got false.  (Could this error message be improved?  If so, please report an enhancement request to PyTorch.)
+(EngineCore_DP0 pid=510) ERROR 12-17 17:16:12 [fa_utils.py:57] Cannot use FA version 2 is not supported due to FA2 is only supported on devices with compute capability >= 8
+(EngineCore_DP0 pid=510) INFO 12-17 17:16:11 [core.py:76] Initializing a V1 LLM engine (v0.10.2) with config: model='Qwen/Qwen3-14B-AWQ', speculative_config=None, tokenizer='Qwen/Qwen3-14B-AWQ', skip_tokenizer_init=False, tokenizer_mode=auto, revision=31c69efc
+(EngineCore_DP0 pid=510) INFO 12-17 17:16:13 [cuda.py:368] Using FlexAttention backend on V1 engine.
