@@ -1,0 +1,138 @@
+{
+  "teacher": {
+    "accepted_tokens": {
+      "airline": [],
+      "retail": [
+        5692,
+        5692,
+        5693,
+        5752,
+        5867,
+        5877,
+        5887,
+        5901,
+        5902,
+        5930,
+        5983,
+        6015,
+        6037,
+        6046,
+        6055,
+        6061,
+        6062,
+        6190,
+        6191,
+        6200,
+        6201,
+        6204,
+        6229,
+        6240,
+        6326,
+        6330,
+        6333,
+        6356,
+        6402,
+        6447
+      ],
+      "telecom": [
+        7669,
+        7675,
+        7790,
+        7872,
+        7941,
+        8023,
+        8114,
+        8199,
+        8664
+      ]
+    },
+    "sessions": [
+      {
+        "attempts": 201,
+        "concurrency": 1,
+        "gpu_hours": 6.2015,
+        "parallel": 0.946,
+        "pilot": true,
+        "prefix_slots": 1
+      }
+    ],
+    "streams": {
+      "airline": {
+        "holdout": {
+          "accepted": 0,
+          "attempts": 20,
+          "finished": 10,
+          "reasons": {
+            "no_confirmation": 5,
+            "reward": 9,
+            "write_mismatch": 6
+          },
+          "wall_s_per_candidate": 94.76,
+          "yield": 0.0
+        },
+        "train": {
+          "accepted": 0,
+          "attempts": 56,
+          "finished": 28,
+          "reasons": {
+            "no_confirmation": 15,
+            "reward": 22,
+            "write_mismatch": 19
+          },
+          "wall_s_per_candidate": 109.41,
+          "yield": 0.0
+        }
+      },
+      "retail": {
+        "holdout": {
+          "accepted": 7,
+          "attempts": 14,
+          "finished": 10,
+          "reasons": {
+            "cross_customer_lookup": 1,
+            "no_confirmation": 5,
+            "not_authenticated": 1
+          },
+          "wall_s_per_candidate": 43.98,
+          "yield": 0.7
+        },
+        "train": {
+          "accepted": 23,
+          "attempts": 40,
+          "finished": 30,
+          "reasons": {
+            "cross_customer_lookup": 4,
+            "no_confirmation": 9,
+            "not_authenticated": 4
+          },
+          "wall_s_per_candidate": 57.22,
+          "yield": 0.7667
+        }
+      },
+      "telecom": {
+        "holdout": {
+          "accepted": 4,
+          "attempts": 16,
+          "finished": 10,
+          "reasons": {
+            "cross_customer_lookup": 1,
+            "reward": 11
+          },
+          "wall_s_per_candidate": 64.04,
+          "yield": 0.4
+        },
+        "train": {
+          "accepted": 5,
+          "attempts": 55,
+          "finished": 29,
+          "reasons": {
+            "cross_customer_lookup": 1,
+            "reward": 49
+          },
+          "wall_s_per_candidate": 118.0,
+          "yield": 0.1724
+        }
+      }
+    }
+  }
+}

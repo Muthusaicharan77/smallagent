@@ -105,7 +105,7 @@ def cmd_data(args) -> None:
 
         window = args.batch_window_ms if args.concurrency > 1 else 0
         build_teacher(load_study(), out_root() / "data", args.pilot, args.hours, args.concurrency, window,
-                      args.prefix_slots)
+                      args.prefix_slots, args.guided)
 
 
 def cmd_train(args) -> None:
@@ -167,6 +167,7 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--concurrency", type=int, default=1)
     a.add_argument("--batch-window-ms", type=int, default=50)
     a.add_argument("--prefix-slots", type=int, default=0)
+    a.add_argument("--guided", action="store_true", help="teacher gets extra working instructions")
     a.set_defaults(func=cmd_data)
     f = sub.add_parser("train", help="fit one adapter on one GPU")
     f.add_argument("--arm", choices=["teacher-only", "mixed"])

@@ -23,6 +23,7 @@ New problems are added at the end.
 | 13 | 17 Dec | The Pi cannot run the PyTorch tests | worked around |
 | 14 | 17 Dec | No live view of Kaggle runs from the command line | worked around |
 | 15 | 17 Dec | vLLM was slower than our own engine on a T4, and crashed | vLLM dropped |
+| 16 | 17 Dec | The teacher produced no usable airline and few telecom conversations | fix ready, not run yet |
 
 ## Details
 
@@ -97,6 +98,13 @@ vLLM was expected to be 3 to 5x faster. That estimate came from newer GPUs. The 
 so vLLM 0.10.2 fell back to a slower backend: at most about 12 tokens per second in total for the 4B model
 across six conversations, against about 15 for one conversation with our engine. Then PyTorch's CUDA-graph code
 crashed the 4B server. vLLM was dropped.
+
+**16. The teacher produced no usable airline and few telecom conversations (6.3 GPU-hours).**
+Usable training tasks: retail 23 of 30, telecom 5 of 29, airline 0 of 28. The rejected conversations were read
+and the checks were right. The 14B invented card IDs from the last digits a customer gave, changed
+bookings without asking for confirmation, and changed the customer's first phone line instead of the one
+they named. Fix: extra working instructions for the teacher while it writes conversations. They are not
+saved in the training rows and no model sees them in the evaluation.
 
 ## What to do differently
 

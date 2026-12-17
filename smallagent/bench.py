@@ -113,9 +113,11 @@ def german_user_class():
         return _GERMAN
 
 
-def _llm_args(role: str, tag: str, study: dict) -> dict:
+def _llm_args(role: str, tag: str, study: dict, guidance: str | None = None) -> dict:
     args = {"api_base": ROUTES[role], "api_key": "local", "max_tokens": study["caps"]["gen_tokens"],
             "num_retries": 0, "timeout": 900, "extra_body": {"tag": tag, "role": role}}
+    if guidance:
+        args["extra_body"]["guidance"] = guidance
     if role == "user":
         args.update(temperature=study["sampling"]["user_temperature"], top_p=study["sampling"]["user_top_p"])
     else:
@@ -123,7 +125,8 @@ def _llm_args(role: str, tag: str, study: dict) -> dict:
     return args
 
 
-def rollout(domain: str, task, arm: str, lang: str, seed: int, simulator: str) -> dict:
+def rollout(domain: str, task, arm: str, lang: str, seed: int, simulator: str,
+            guidance: str | None = None) -> dict:
     """One bounded τ² episode with local models behind ROUTES. Never raises for model errors."""
     from tau2.evaluator.evaluator import EvaluationType
     from tau2.run import run_task
@@ -143,7 +146,7 @@ def rollout(domain: str, task, arm: str, lang: str, seed: int, simulator: str) -
     t0 = time.perf_counter()
     try:
         sim = run_task(domain=domain, task=task, agent="llm_agent", user=user,
-                       llm_agent=f"openai/{arm}", llm_args_agent=_llm_args("agent", tag, study),
+                       llm_agent=f"openai/{arm}", llm_args_agent=_llm_args("agent", tag, study, guidance),
                        llm_user=f"openai/{simulator}", llm_args_user=_llm_args("user", tag, study),
                        max_steps=study["caps"]["harness_steps"],
                        max_errors=study["caps"]["consecutive_tool_errors"],

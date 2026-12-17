@@ -221,6 +221,14 @@ class Generator:
                 "rss_bytes": int(psutil.Process(os.getpid()).memory_info().rss)}
 
 
+def with_guidance(messages: list[dict], guidance: str | None) -> list[dict]:
+    """The conversation with extra system instructions that the caller's history never contains."""
+    if not guidance:
+        return messages
+    first = messages[0]
+    return [{**first, "content": f"{first['content']}\n\n{guidance}"}] + messages[1:]
+
+
 def make_app(gen: Generator, batcher: Batcher, name: str, calls_path: str | None):
     from fastapi import FastAPI
     from fastapi.responses import JSONResponse
@@ -247,7 +255,7 @@ def make_app(gen: Generator, batcher: Batcher, name: str, calls_path: str | None
         max_new = min(int(body.get("max_tokens") or body.get("max_completion_tokens") or GEN_CAP), GEN_CAP)
         params = {"max_tokens": max_new, "temperature": body.get("temperature") or 0.0,
                   "top_p": body.get("top_p"), "seed": body.get("seed")}
-        ids = gen.render(body["messages"], body.get("tools"))
+        ids = gen.render(with_guidance(body["messages"], body.get("guidance")), body.get("tools"))
         tag, role = body.get("tag"), body.get("role")
         if not fits_context(len(ids), max_new, CONTEXT_CAP):
             log_call({"tag": tag, "role": role, "prompt_tokens": len(ids), "error": "context_cap"})

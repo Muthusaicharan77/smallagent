@@ -296,6 +296,27 @@ class ScheduleTest(unittest.TestCase):
         self.assertAlmostEqual(lr_scale(104, 4, 104), 0.0)
 
 
+class GuidedPlanTest(unittest.TestCase):
+    def test_guided_session_continues_with_unused_tasks(self):
+        from smallagent.data import next_attempt
+        from smallagent.teacher import guided_plan
+        cfg = {"target_train_per_domain": 40, "holdout_per_domain": 8}
+        plan = guided_plan(cfg)
+        self.assertEqual(plan["airline"], {"train": {"target": 40, "ceiling": 180}, "holdout": {"target": 8, "ceiling": 40}})
+        tried = [{"domain": d, "split": s, "index": i, "trace_seed": t, "accepted": False, "reason": "reward", "wall_s": 1.0}
+                 for d in plan for s, n in (("train", 30), ("holdout", 10)) for i in range(n) for t in (37, 41)]
+        domain, split, index, seed = next_attempt(tried, plan, (37, 41))
+        self.assertEqual(index, {"train": 30, "holdout": 10}[split])
+
+    def test_guidance_reaches_the_model_but_is_not_in_the_messages(self):
+        from smallagent.serve import with_guidance
+        messages = [{"role": "system", "content": "Policy."}, {"role": "user", "content": "Hi"}]
+        seen = with_guidance(messages, "Confirm first.")
+        self.assertEqual(seen[0]["content"], "Policy.\n\nConfirm first.")
+        self.assertEqual(messages[0]["content"], "Policy.")  # the caller's history is untouched
+        self.assertIs(with_guidance(messages, None), messages)
+
+
 class CheckpointTest(unittest.TestCase):
     def test_atomic_save_keeps_two_newest(self):
         import tempfile

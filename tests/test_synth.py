@@ -155,9 +155,10 @@ class RunnerTest(unittest.TestCase):
         study["data"]["teacher_max_tokens"] = 10**6  # the stub tokenizer counts characters
         fake = types.SimpleNamespace(AutoTokenizer=types.SimpleNamespace(from_pretrained=lambda *a, **k: CharTokenizer()))
         real_make = synth.make_tasks
-        confirm = {"text": "Yes, please."}
+        confirm, hints = {"text": "Yes, please."}, []
 
-        def rollout(domain, task, arm, lang, seed, simulator):
+        def rollout(domain, task, arm, lang, seed, simulator, guidance=None):
+            hints.append(guidance)
             self.assertEqual((arm, lang, simulator), ("teacher", "en", "qwen3-4b-trace-nf4"))
             sim = SimulationRun(id="s", task_id=task.id, start_time="0", end_time="1", duration=1.0,
                                 termination_reason="user_stop", messages=scripted(task, domain, confirm=confirm["text"]))
@@ -170,12 +171,17 @@ class RunnerTest(unittest.TestCase):
             good = run_one("retail", "train", 0, 37)
             confirm["text"] = "How much is it?"
             bad = run_one("airline", "holdout", 1, 41)
+            confirm["text"] = "Yes, please."
+            guided = teacher.make_runner(study, guided=True)("retail", "train", 1, 37)
         self.assertTrue(good["accepted"], good["reason"])
         self.assertEqual((good["row"]["split"], good["row"]["checks"]["trace_seed"]), ("train", 37))
         self.assertGreater(good["row"]["checks"]["tokens"], 0)
         self.assertEqual((bad["accepted"], bad["reason"], bad["row"]), (False, "no_confirmation", None))
         self.assertEqual(bad["dialogue"][1]["role"], "user")
         json.dumps([good, bad])
+        self.assertEqual(hints, [None, None, teacher.GUIDANCE])
+        self.assertTrue(guided["accepted"] and guided["row"]["checks"]["guided"])
+        self.assertNotIn("Never build an ID", json.dumps(guided["row"]))
 
 
 if __name__ == "__main__":

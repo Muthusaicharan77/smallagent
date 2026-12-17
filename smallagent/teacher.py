@@ -14,6 +14,15 @@ from smallagent.data import next_attempt, size_plan, summarize_attempts, write_j
 from smallagent.pilot import all_failing
 
 TRACE_SIMULATOR = "qwen3-4b-trace-nf4"
+# Extra instructions for the teacher while it writes training conversations. They are not part of the
+# saved rows, and no arm sees them in the evaluation.
+GUIDANCE = """Work in this order:
+1. Look up the customer's account and the record they mean before you change anything. If they have several lines, \
+orders or reservations, check them until you find the one they named.
+2. Use only IDs that a tool returned. Never build an ID from what the customer says, for example from the last digits \
+of a card.
+3. Describe the exact change, with any fee and the payment method, and ask the customer to confirm it.
+4. Only after a clear yes, make the change once. Then tell the customer it is done."""
 GPUS = 2  # one T4 for the teacher, one for the simulated user
 PILOT_COUNTS = {"train": 30, "holdout": 10}
 
@@ -67,7 +76,15 @@ def _dialogue(simulation: dict) -> list[dict]:
             for m in simulation["messages"]]
 
 
-def make_runner(study: dict):
+def guided_plan(cfg: dict) -> dict:
+    """Targets of the guided sessions; tasks already tried without guidance are not repeated."""
+    from smallagent.bench import DOMAINS
+
+    return {d: {"train": {"target": cfg["target_train_per_domain"], "ceiling": 180},
+                "holdout": {"target": cfg["holdout_per_domain"], "ceiling": 40}} for d in DOMAINS}
+
+
+def make_runner(study: dict, guided: bool = False):
     """run_one(domain, split, index, seed): one rollout, judged and encoded with the student tokenizer."""
     from tau2.data_model.simulation import SimulationRun
     from transformers import AutoTokenizer
@@ -87,10 +104,11 @@ def make_runner(study: dict):
         task = tasks[domain, split][index]
         if check_task(domain, task) != {"oracle": 1.0, "noop": 0.0}:
             raise RuntimeError(f"{task.id}: reference action does not decide the reward")
-        ep = rollout(domain, task, "teacher", "en", seed, TRACE_SIMULATOR)
+        ep = rollout(domain, task, "teacher", "en", seed, TRACE_SIMULATOR, GUIDANCE if guided else None)
         out = {"task_id": task.id, "wall_s": ep["wall_s"], "reward": ep["reward"], "termination": ep["termination"],
                "status": ep["status"],
-               "agent_calls": ep["agent_calls"], "user_calls": ep["user_calls"], "row": None, "accepted": False}
+               "agent_calls": ep["agent_calls"], "user_calls": ep["user_calls"], "row": None, "accepted": False,
+               "guided": guided}
         if ep["status"] != "ok":
             return {**out, "reason": ep["termination"], "error": ep["error"]}
         messages = SimulationRun.model_validate(ep["simulation"]).messages
@@ -102,6 +120,7 @@ def make_runner(study: dict):
             else:
                 row["checks"]["tokens"] = len(encoded["input_ids"])
                 row["checks"]["trace_seed"] = seed
+                row["checks"]["guided"] = guided
         out.update(row=row, accepted=row is not None, reason=reason)
         if row is None:
             out["dialogue"] = _dialogue(ep["simulation"])
@@ -111,7 +130,7 @@ def make_runner(study: dict):
 
 
 def build_teacher(study: dict, out_dir: Path, pilot: bool, hours: float, concurrency: int, window_ms: int,
-                  prefix_slots: int = 0) -> dict:
+                  prefix_slots: int = 0, guided: bool = False) -> dict:
     """One session: start both models, collect attempts, write teacher.jsonl and counts.json."""
     from loguru import logger
 
@@ -127,7 +146,9 @@ def build_teacher(study: dict, out_dir: Path, pilot: bool, hours: float, concurr
     teacher = counts.setdefault("teacher", {"sessions": []})
     spent = sum(s["gpu_hours"] for s in teacher["sessions"])
     budget = study["budget_gpu_hours"]["trace_generation"]
-    if pilot:
+    if guided:
+        plan = guided_plan(cfg)
+    elif pilot:
         plan = {d: {s: {"target": None, "ceiling": n} for s, n in PILOT_COUNTS.items()} for d in DOMAINS}
     else:
         first = [a for a in read_ledger(ledger) if a["index"] < PILOT_COUNTS[a["split"]]]
@@ -145,7 +166,7 @@ def build_teacher(study: dict, out_dir: Path, pilot: bool, hours: float, concurr
     logger.remove()
     logs.mkdir(parents=True, exist_ok=True)
     logger.add(str(logs / "harness.log"), level="ERROR")
-    run_one, before, t0 = make_runner(study), len(read_ledger(ledger)), time.monotonic()
+    run_one, before, t0 = make_runner(study, guided), len(read_ledger(ledger)), time.monotonic()
     with Server(models["student"], 1, USER_PORT, "user", window_ms, logs, prefix_slots=prefix_slots) as user, \
             Server(models["teacher"], 0, AGENT_PORT, "agent", window_ms, logs, prefix_slots=prefix_slots) as agent:
         configure_routes(agent=agent.url + "/v1", user=user.url + "/v1")
@@ -153,7 +174,7 @@ def build_teacher(study: dict, out_dir: Path, pilot: bool, hours: float, concurr
         attempts = collect(plan, ledger, run_one, seeds, concurrency, hours)
         run_s = time.monotonic() - t1
     new = attempts[before:]
-    teacher["sessions"].append({"pilot": pilot, "attempts": len(new), "concurrency": concurrency, "prefix_slots": prefix_slots,
+    teacher["sessions"].append({"pilot": pilot, "guided": guided, "attempts": len(new), "concurrency": concurrency, "prefix_slots": prefix_slots,
                                 "gpu_hours": round(GPUS * (time.monotonic() - t0) / 3600, 4),
                                 "parallel": round(sum(a["wall_s"] for a in new) / run_s, 3) if new else 1.0})
     teacher["streams"] = summarize_attempts(attempts, seeds)
