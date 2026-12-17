@@ -254,5 +254,45 @@ class CollectTest(unittest.TestCase):
             self.assertEqual(self.run_collect(Path(d) / "l.jsonl", hours=0.0), [])
 
 
+class ScheduleTest(unittest.TestCase):
+    def test_epoch_exposure(self):
+        from smallagent.train import exposure, schedule
+        steps = schedule(5, epochs=2, accumulation=4, seed=101)
+        self.assertEqual([len(s) for s in steps], [4, 1, 4, 1])  # the short last group is kept
+        for epoch in (steps[:2], steps[2:]):
+            self.assertEqual(sorted(i for s in epoch for i in s), [0, 1, 2, 3, 4])
+        self.assertNotEqual(steps[:2], steps[2:])
+        self.assertEqual(steps, schedule(5, epochs=2, accumulation=4, seed=101))
+        rows = [{"input_ids": [1] * (n + 1), "labels": [-100] * n + [1]} for n in range(5)]
+        e = exposure(rows, steps)
+        self.assertEqual(e, {"unique_rows": 5, "optimizer_steps": 4, "examples_seen": 10,
+                             "nonpadding_tokens_seen": 30, "supervised_tokens_seen": 10})
+
+    def test_resume_complete_only(self):
+        import tempfile
+        from pathlib import Path
+        from smallagent.train import latest_checkpoint, schedule
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            self.assertIsNone(latest_checkpoint(root, "h"))
+            for step, done in ((4, True), (12, True), (24, False)):
+                (root / f"step-{step:05d}").mkdir()
+                if done:
+                    (root / f"step-{step:05d}" / "complete.json").write_text(json.dumps({"step": step, "input_hash": "h"}))
+            (root / "step-00036.tmp").mkdir()
+            path, step = latest_checkpoint(root, "h")
+            self.assertEqual((path.name, step), ("step-00012", 12))
+            with self.assertRaises(ValueError):  # data or schedule changed since the checkpoint
+                latest_checkpoint(root, "other")
+            full = schedule(50, epochs=1, accumulation=4, seed=101)
+            self.assertEqual(sorted(i for s in full[:step] + full[step:] for i in s), list(range(50)))
+
+    def test_learning_rate(self):
+        from smallagent.train import lr_scale
+        self.assertEqual([lr_scale(s, 4, 104) for s in (0, 1, 3)], [0.25, 0.5, 1.0])
+        self.assertAlmostEqual(lr_scale(54, 4, 104), 0.5)
+        self.assertAlmostEqual(lr_scale(104, 4, 104), 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
