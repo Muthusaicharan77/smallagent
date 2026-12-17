@@ -1,0 +1,36 @@
+{
+  "toolace": {
+    "eligible": 4650,
+    "eligible_by_kind": {
+      "call_only": 4197,
+      "complete": 453
+    },
+    "holdout": 24,
+    "max_tokens": 4096,
+    "p50_tokens": 656,
+    "p95_tokens": 1279,
+    "reasons": {
+      "bad_function_name": 4,
+      "bad_schema": 69,
+      "bad_tool_json": 248,
+      "duplicate": 2,
+      "empty_message": 5,
+      "followup_call_as_text": 293,
+      "inline_media": 6,
+      "name_collision": 6,
+      "no_single_call": 3324,
+      "no_tool_list": 518,
+      "non_literal_argument": 56,
+      "not_english": 83,
+      "unparsable_call": 2036
+    },
+    "revision": "6bda777c88d21e5a204703c1ee45597a8fa4f734",
+    "rows": 11300,
+    "total_tokens": 1422336,
+    "train": 2000,
+    "train_by_kind": {
+      "call_only": 1571,
+      "complete": 429
+    }
+  }
+}
