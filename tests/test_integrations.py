@@ -194,3 +194,52 @@ class PrefixCacheTest(unittest.TestCase):
         self.assertTrue(all(n > 4000 for n in r["reused_tokens"][1:]), r)
         self.assertLess(r["cached_s"], r["uncached_s"])
         self.assertTrue(r["identical"], r)
+
+
+@unittest.skipUnless(importlib.util.find_spec("torch") and importlib.util.find_spec("peft"), "needs torch and peft")
+class TrainLoopTest(unittest.TestCase):
+    def _model(self):
+        import torch
+        from peft import LoraConfig, get_peft_model
+        from transformers import Qwen3Config, Qwen3ForCausalLM
+        torch.manual_seed(0)
+        model = Qwen3ForCausalLM(Qwen3Config(
+            vocab_size=64, hidden_size=32, intermediate_size=64, num_hidden_layers=2, num_attention_heads=4,
+            num_key_value_heads=2, head_dim=8, max_position_embeddings=256))
+        return get_peft_model(model, LoraConfig(r=4, lora_alpha=8, lora_dropout=0.05, target_modules="all-linear"))
+
+    def test_resume_matches_uninterrupted_run(self):
+        import tempfile
+        from pathlib import Path
+
+        import torch
+
+        from smallagent.train import run_steps, schedule
+        rows = [{"input_ids": [(i + k) % 64 for k in range(12)], "labels": [-100] * 6 + [(i + k) % 64 for k in range(6, 12)]}
+                for i in range(30)]
+        steps = schedule(30, 1, 4, 101)
+        cfg = {"lr": 2e-3, "warmup_steps": 4, "max_grad_norm": 1.0, "seed": 101, "checkpoint_every": 4}
+        with tempfile.TemporaryDirectory() as d:
+            run = lambda name, **kw: run_steps(self._model(), rows, steps, cfg, Path(d) / name, "h",
+                                               torch.device("cpu"), **kw)
+            whole = run("a")
+            run("b", stop_after=6)  # checkpoint at 4; steps 5 and 6 are lost and must be redone
+            resumed = run("b", resume=True)
+        self.assertEqual([r["step"] for r in resumed], list(range(1, 9)))
+        self.assertEqual([r["rows"] for r in resumed], steps)
+        for a, b in zip(whole, resumed):
+            self.assertAlmostEqual(a["loss"], b["loss"], places=5)
+            self.assertEqual(a["lr"], b["lr"])
+        self.assertLess(whole[-1]["loss"], whole[0]["loss"])
+
+    def test_loss_equals_the_full_logits_loss(self):
+        import torch
+
+        from smallagent.train import example_loss
+        model = self._model().eval()
+        ex = {"input_ids": list(range(1, 11)), "labels": [-100, -100, 3, 4, -100, -100, 7, 8, 9, -100]}
+        ids = torch.tensor([ex["input_ids"]])
+        full = model(input_ids=ids, labels=torch.tensor([ex["labels"]])).loss
+        total, n = example_loss(model, ex, torch.device("cpu"))
+        self.assertEqual(n, 5)
+        self.assertAlmostEqual(float(total) / n, float(full), places=5)

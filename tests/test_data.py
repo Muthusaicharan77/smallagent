@@ -294,5 +294,55 @@ class ScheduleTest(unittest.TestCase):
         self.assertAlmostEqual(lr_scale(104, 4, 104), 0.0)
 
 
+class CheckpointTest(unittest.TestCase):
+    def test_atomic_save_keeps_two_newest(self):
+        import tempfile
+        from pathlib import Path
+        from smallagent.train import latest_checkpoint, save_checkpoint
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "step-00012.tmp").mkdir()  # left by an interrupted save
+            for step in (12, 24, 36):
+                save_checkpoint(root, step, "h", lambda p, n=step: (p / "state.pt").write_text(str(n)))
+            self.assertEqual(sorted(p.name for p in root.iterdir()), ["step-00024", "step-00036"])
+            path, step = latest_checkpoint(root, "h")
+            self.assertEqual((step, (path / "state.pt").read_text()), (36, "36"))
+
+            def broken(p):
+                raise OSError("disk full")
+            with self.assertRaises(OSError):
+                save_checkpoint(root, 48, "h", broken)
+            self.assertEqual(latest_checkpoint(root, "h")[1], 36)
+
+
+class TrainingRowsTest(unittest.TestCase):
+    def test_mixed_is_teacher_train_plus_toolace_train(self):
+        from smallagent.data import mix_rows
+        row = lambda source, split, i: {"id": f"{source}-{i}", "source": source, "split": split}
+        teacher = [row("teacher", "train", 0), row("teacher", "holdout", 1), row("teacher", "train", 2)]
+        toolace = [row("toolace", "holdout", 0), row("toolace", "train", 1)]
+        self.assertEqual([r["id"] for r in mix_rows(teacher, toolace)], ["teacher-0", "teacher-2", "toolace-1"])
+        with self.assertRaises(ValueError):
+            mix_rows(teacher + teacher, toolace)
+
+    def test_input_hash_changes_with_rows_schedule_and_settings(self):
+        from smallagent.train import input_hash
+        ex = [{"input_ids": [1, 2], "labels": [-100, 2]}]
+        h = input_hash(ex, [[0]], {"lr": 1})
+        self.assertEqual(h, input_hash(ex, [[0]], {"lr": 1}))
+        self.assertEqual(len({h, input_hash(ex, [[0], [0]], {"lr": 1}), input_hash(ex, [[0]], {"lr": 2}),
+                              input_hash([{"input_ids": [1, 3], "labels": [-100, 3]}], [[0]], {"lr": 1})}), 4)
+
+    def test_epoch_choice_follows_the_budget(self):
+        from smallagent.train import choose_epochs
+        # 240 teacher rows: 60 steps per epoch; mixed (240 + 2000) / 4 = 560 steps
+        r = choose_epochs(240, 2000, p90_teacher=50.0, p90_toolace=15.0, accumulation=4, budget_hours=12)
+        self.assertEqual(r["epochs"], 3)
+        self.assertEqual(r["steps"], {"teacher-only": 180, "mixed": 560})
+        self.assertAlmostEqual(r["hours"], (180 * 50 + 60 * 50 + 500 * 15) * 1.2 / 3600, places=3)
+        self.assertEqual(choose_epochs(240, 2000, 120.0, 18.0, 4, 12)["epochs"], 2)
+        self.assertIsNone(choose_epochs(240, 2000, 100.0, 40.0, 4, 12)["epochs"])
+
+
 if __name__ == "__main__":
     unittest.main()

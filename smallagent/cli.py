@@ -97,12 +97,25 @@ def cmd_data(args) -> None:
 
     if args.source == "toolace":
         data.build_toolace(load_study(), out_root() / "data")
+    elif args.source == "mixed":
+        data.build_mixed(out_root() / "data")
     else:
         from smallagent.teacher import build_teacher
 
         window = args.batch_window_ms if args.concurrency > 1 else 0
         build_teacher(load_study(), out_root() / "data", args.pilot, args.hours, args.concurrency, window,
                       args.prefix_slots)
+
+
+def cmd_train(args) -> None:
+    from smallagent import train
+
+    if args.pilot:
+        train.pilot_fit(load_study(), out_root())
+    elif not (args.arm and args.epochs):
+        raise SystemExit("train needs --arm and --epochs, or --pilot")
+    else:
+        train.fit(load_study(), args.arm, args.epochs, out_root(), args.resume, args.hours)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -124,13 +137,20 @@ def build_parser() -> argparse.ArgumentParser:
     t.add_argument("--prefix-slots", type=int, default=0)
     t.set_defaults(func=cmd_pilot)
     a = sub.add_parser("data", help="build training data")
-    a.add_argument("--source", choices=["toolace", "teacher"], required=True)
+    a.add_argument("--source", choices=["toolace", "teacher", "mixed"], required=True)
     a.add_argument("--pilot", action="store_true", help="30 training and 10 holdout candidates per domain")
     a.add_argument("--hours", type=float, default=8.0, help="start no new attempt after this many hours")
     a.add_argument("--concurrency", type=int, default=1)
     a.add_argument("--batch-window-ms", type=int, default=50)
     a.add_argument("--prefix-slots", type=int, default=0)
     a.set_defaults(func=cmd_data)
+    f = sub.add_parser("train", help="fit one adapter on one GPU")
+    f.add_argument("--arm", choices=["teacher-only", "mixed"])
+    f.add_argument("--epochs", type=int)
+    f.add_argument("--pilot", action="store_true", help="time and memory at both token caps, and a resume check")
+    f.add_argument("--resume", action="store_true")
+    f.add_argument("--hours", type=float, default=8.5, help="save a checkpoint and pause after this many hours")
+    f.set_defaults(func=cmd_train)
     return p
 
 

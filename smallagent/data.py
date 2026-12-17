@@ -316,6 +316,29 @@ def write_jsonl(path, rows: list[dict]) -> None:
     tmp.replace(path)
 
 
+def mix_rows(teacher: list[dict], toolace: list[dict]) -> list[dict]:
+    """Mixed training rows: every teacher training trace, then every ToolACE training row."""
+    rows = [r for r in teacher + toolace if r["split"] == "train"]
+    if len({r["id"] for r in rows}) != len(rows):
+        raise ValueError("duplicate training row id")
+    return rows
+
+
+def build_mixed(out_dir) -> dict:
+    """Write mixed.jsonl from teacher.jsonl and toolace.jsonl."""
+    teacher, toolace = read_jsonl(out_dir / "teacher.jsonl"), read_jsonl(out_dir / "toolace.jsonl")
+    rows = mix_rows(teacher, toolace)
+    write_jsonl(out_dir / "mixed.jsonl", rows)
+    counts = {s: sum(r["source"] == s for r in rows) for s in ("teacher", "toolace")}
+    print(json.dumps({"mixed": counts}, indent=2))
+    return counts
+
+
+def read_jsonl(path) -> list[dict]:
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
 def build_toolace(study: dict, out_dir) -> dict:
     """Select ToolACE rows with the student tokenizer; writes toolace.jsonl and counts.json."""
     from huggingface_hub import hf_hub_download
