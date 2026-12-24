@@ -81,3 +81,9 @@ outside them is a new question. Where a decision differs from `docs/spec.md`, th
 - **Cut for now, can be added later:** GGUF export, Raspberry Pi demo and recording.
 - **GPU budget, two T4s counted as two:** setup 12, traces 10, training 7, evaluation 21. Total stays 50.
 - With 12 tasks only large differences can be shown. Results are published as measured, including a null result.
+
+## Added 2026-12-24 (approved by him)
+- Second teacher session with the working instructions (`--guided`), Qwen3-14B stays the teacher. Trace
+  budget 12 GPU-hours (was 10), training 5 (was 7, so two passes over the data instead of three). Total stays 50.
+- Claude and APIGen-MT-5k were considered as teachers or data and not used (terms: competing-model clauses).
+- A 30B-class teacher (Qwen3-32B or Qwen3-30B-A3B, 4-bit, split over both T4s) may be piloted after this session.
