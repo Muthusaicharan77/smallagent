@@ -113,3 +113,9 @@ saved in the training rows and no model sees them in the evaluation.
 - Check data assumptions (row counts, token lengths) while writing the spec.
 - Count GPU-hours the same way in the budget and in the running total.
 - Before adopting an engine, check which attention code it uses on the actual GPU, not only whether the GPU is supported.
+
+**17. Working instructions did not fix airline (5.99 GPU-hours).**
+Second session, teacher told to look up the customer, never invent IDs, confirm, then write once.
+Retail and telecom holdouts reached their targets and telecom training rose from 5 to 14, but airline
+stayed at 0 of 112 attempts: the 14B still skipped confirmation (44), wrote the wrong changes (37) or
+ended in the wrong state (31). The 14B cannot produce airline training data with this setup.

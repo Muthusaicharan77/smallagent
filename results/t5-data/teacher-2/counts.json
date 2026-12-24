@@ -1,0 +1,179 @@
+{
+  "teacher": {
+    "accepted_tokens": {
+      "airline": [],
+      "retail": [
+        5692,
+        5692,
+        5693,
+        5752,
+        5753,
+        5867,
+        5877,
+        5887,
+        5889,
+        5897,
+        5901,
+        5901,
+        5902,
+        5909,
+        5926,
+        5930,
+        5944,
+        5957,
+        5960,
+        5983,
+        6015,
+        6037,
+        6045,
+        6046,
+        6055,
+        6061,
+        6062,
+        6070,
+        6089,
+        6091,
+        6176,
+        6190,
+        6191,
+        6200,
+        6201,
+        6204,
+        6211,
+        6229,
+        6240,
+        6326,
+        6330,
+        6333,
+        6347,
+        6356,
+        6402,
+        6447,
+        6450,
+        6473
+      ],
+      "telecom": [
+        7669,
+        7675,
+        7790,
+        7857,
+        7872,
+        7882,
+        7941,
+        8016,
+        8021,
+        8023,
+        8114,
+        8186,
+        8199,
+        8274,
+        8286,
+        8372,
+        8549,
+        8555,
+        8558,
+        8664,
+        8731,
+        8926
+      ]
+    },
+    "sessions": [
+      {
+        "attempts": 201,
+        "concurrency": 1,
+        "gpu_hours": 6.2015,
+        "parallel": 0.946,
+        "pilot": true,
+        "prefix_slots": 1
+      },
+      {
+        "attempts": 212,
+        "concurrency": 1,
+        "gpu_hours": 5.9913,
+        "guided": true,
+        "parallel": 0.931,
+        "pilot": false,
+        "prefix_slots": 1
+      }
+    ],
+    "streams": {
+      "airline": {
+        "holdout": {
+          "accepted": 0,
+          "attempts": 80,
+          "finished": 40,
+          "reasons": {
+            "no_confirmation": 31,
+            "reward": 24,
+            "write_mismatch": 25
+          },
+          "wall_s_per_candidate": 77.4,
+          "yield": 0.0
+        },
+        "train": {
+          "accepted": 0,
+          "attempts": 108,
+          "finished": 54,
+          "reasons": {
+            "no_confirmation": 33,
+            "reward": 38,
+            "write_mismatch": 37
+          },
+          "wall_s_per_candidate": 99.12,
+          "yield": 0.0
+        }
+      },
+      "retail": {
+        "holdout": {
+          "accepted": 8,
+          "attempts": 15,
+          "finished": 11,
+          "reasons": {
+            "cross_customer_lookup": 1,
+            "no_confirmation": 5,
+            "not_authenticated": 1
+          },
+          "wall_s_per_candidate": 44.13,
+          "yield": 0.7273
+        },
+        "train": {
+          "accepted": 40,
+          "attempts": 65,
+          "finished": 51,
+          "reasons": {
+            "cross_customer_lookup": 10,
+            "no_confirmation": 9,
+            "not_authenticated": 6
+          },
+          "wall_s_per_candidate": 59.07,
+          "yield": 0.7843
+        }
+      },
+      "telecom": {
+        "holdout": {
+          "accepted": 8,
+          "attempts": 38,
+          "finished": 23,
+          "reasons": {
+            "cross_customer_lookup": 1,
+            "reward": 29
+          },
+          "wall_s_per_candidate": 84.27,
+          "yield": 0.3478
+        },
+        "train": {
+          "accepted": 14,
+          "attempts": 107,
+          "finished": 58,
+          "reasons": {
+            "cross_customer_lookup": 3,
+            "reward": 87,
+            "write_mismatch": 3
+          },
+          "wall_s_per_candidate": 104.69,
+          "yield": 0.2414
+        }
+      }
+    }
+  }
+}
